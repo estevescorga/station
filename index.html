@@ -1418,7 +1418,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 17:13</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 17:19</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -4077,6 +4077,38 @@ function migrarHorario2027(){
   });
  }
  D._migHor2027=true;return true;
+}
+// objectivos anuais: nomes repetidos (ou com gralhas) passam a um só, com as categorias somadas
+function juntarObjectivos(){
+ if(!D||!D.metasAnuais||D._juntaMetas)return false;
+ const norm=t=>(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+ const NOMES={"corporate products":"Corporate products","corporate produtcs":"Corporate products","corporate produtcts":"Corporate products",
+  "concurso de ilustracao infantil pingo doce":"Concurso de ilustração infantil Pingo Doce","concurso ilustracao infantil pingo doce":"Concurso de ilustração infantil Pingo Doce",
+  "produtos sao valentim":"Produtos São Valentim","produtos para sao valentim":"Produtos São Valentim",
+  "produtos de natal":"Produtos de Natal","produtos natal":"Produtos de Natal",
+  "penduricalhos":"Penduricalhos","penduricalhos natal":"Penduricalhos"};
+ D.metasAnuaisAntes=JSON.parse(JSON.stringify(D.metasAnuais));
+ const g={};
+ D.metasAnuais.filter(x=>x.mes>0).forEach(x=>{x.titulo=NOMES[norm(x.titulo)]||x.titulo;(g[norm(x.titulo)]=g[norm(x.titulo)]||[]).push(x);});
+ const fora=new Set();
+ Object.values(g).forEach(l=>{
+  l.sort((a,b)=>a.mes-b.mes);
+  const blocos=[];
+  l.forEach(x=>{const b=blocos[blocos.length-1];if(b&&x.mes<=b[b.length-1].mes+1)b.push(x);else blocos.push([x]);});
+  blocos.forEach(b=>{
+   const cats=[...new Set(b.flatMap(catsDe))];
+   const datado=b.some(x=>x.d1||x.d2);
+   const d1=Math.min(...b.map(x=>x.d1||INI_MES[x.mes-1])),d2=Math.max(...b.map(x=>x.d2||INI_MES[x.mes]-1));
+   const meses=new Set();
+   b.forEach(x=>{
+    if(meses.has(x.mes)){fora.add(x);return;}
+    meses.add(x.mes);x.cats=[...cats];
+    if(datado){x.d1=d1;x.d2=d2;}
+   });
+  });
+ });
+ D.metasAnuais=D.metasAnuais.filter(x=>!fora.has(x));
+ D._juntaMetas=true;return true;
 }
 const CHECKS_PRONTAS=[
  {k:"pronto",n:"conteúdo pronto"},
@@ -6844,6 +6876,7 @@ async function boot(){
  try{if(await migrarDocsProjectos())await save();}catch(e){console.error(e);}
  try{if(migrarRedes())await save();}catch(e){console.error(e);}
  try{if(migrarHorario2027())await save();}catch(e){console.error(e);}
+ try{if(juntarObjectivos()){await save();rAll();}}catch(e){console.error(e);}
  rAll();aCada(15000,tick);
 }
 // A entrada passa a validar a chave real contra o Worker, não no browser.
