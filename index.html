@@ -1309,7 +1309,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 11:15</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 11:20</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -1967,6 +1967,7 @@ function somCtx(){
 // escondido, ecrã bloqueado), os sons agendados ficavam em fila e saíam todos
 // juntos ao voltar. Agora, se o áudio não arrancar logo, o toque é descartado.
 function tocarSom(fn){
+ if(window.emFoco&&fn!==beepJa)return;
  try{
   const c=somCtx();
   if(c.state==="running"){fn();return;}
@@ -2065,7 +2066,7 @@ function tick(){
  let c=null,cFim=null;
  for(let i=0;i<s.length;i++){const m=min(s[i].q),nx=i<s.length-1?min(s[i+1].q):1440;if(m!==null&&nm>=m&&nm<nx){c=s[i];cFim=nx;break;}}
  const q=c?c.q:null;
- if(lastBlockQ!==undefined&&lastBlockQ!==null&&q!==lastBlockQ&&(D.somBlocos!==false))beep();
+ if(lastBlockQ!==undefined&&lastBlockQ!==null&&q!==lastBlockQ&&(D.somBlocos!==false)&&!window.emFoco)beep();
  lastBlockQ=q;
  let base;
  if(c){
@@ -6625,37 +6626,134 @@ document.addEventListener("keydown",e=>{
  document.addEventListener("pointerdown",e=>{if(e.target!==b&&!box.contains(e.target))box.classList.remove("on");});
 })();
 </script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap">
 <style>
-body.look2.look2{--bg:#FBF8F0;--txt:#171512;--soft:#6D675C;--line:#171512;--sh-d:transparent;--sh-l:transparent;--ink:#171512;--acc:#E0401F;--acc2:#1F5FBF;--ok:#2F7D4F}
-body.look2.look2[data-theme="REC"]{--acc:#8B3FA8}
-body.look2.look2[data-theme="CASA"]{--acc:#0E7C72}
-body.look2.look2.dark{--bg:#121210;--txt:#F3EFE4;--soft:#A8A294;--line:#8E887A;--ink:#D9D3C4;--acc:#FF6A45;--acc2:#6FA8FF;--ok:#7FCB97}
-body.look2::after{display:none}
-body.look2 h1,body.look2 h2.sec{font-family:'Lora',serif!important;font-style:italic;letter-spacing:0}
-body.look2 h1{font-size:30px}
-body.look2 .card{border-radius:4px!important}
-body.look2 button,body.look2 .ico,body.look2 input,body.look2 .pin{border-radius:3px!important}
-body.look2 .nav button.on{background:var(--ink)!important;color:var(--bg)!important}
+/* aspetos: cada um define as cores; "lk" troca sombras suaves por --ring */
+body.lk.lk{--sh-d:transparent;--sh-l:transparent}
+body.lk::after{display:none}
+body.look-tinta.look-tinta{--bg:#FBF8F0;--txt:#171512;--soft:#6D675C;--line:#171512;--ink:#171512;--acc:#E0401F;--acc2:#1F5FBF;--ok:#2F7D4F;--ring:0 0 0 1.5px var(--ink);--drop:5px 5px 0 1px var(--ink);--rad:4px}
+body.look-caderno.look-caderno{--bg:#FDFCF7;--txt:#1E2A5A;--soft:#6B749A;--line:#C9D3EA;--ink:#3D55A8;--acc:#D2493A;--acc2:#3D55A8;--ok:#3E8E68;--ring:0 0 0 1px color-mix(in srgb,var(--ink) 45%,transparent);--drop:0 2px 0 1px color-mix(in srgb,var(--ink) 18%,transparent);--rad:10px 3px 12px 4px;background-image:linear-gradient(#DCE4F5 1px,transparent 1px),linear-gradient(90deg,#DCE4F5 1px,transparent 1px);background-size:24px 24px}
+body.look-terminal.look-terminal{--bg:#07100B;--txt:#B8F5C8;--soft:#5F9A73;--line:#1C4029;--ink:#2F7A49;--acc:#FFB020;--acc2:#3CF07C;--ok:#3CF07C;--ring:0 0 0 1px var(--ink);--drop:0 0 14px -4px var(--ink);--rad:0px}
+body.look-riso.look-riso{--bg:#FFE9E1;--txt:#1B2A7A;--soft:#6873AC;--line:#FF8A73;--ink:#1B2A7A;--acc:#F0436A;--acc2:#1B4FD8;--ok:#0E8A6B;--ring:0 0 0 2px var(--ink);--drop:7px 7px 0 0 #FF8A73;--rad:14px}
+body.look-argila.look-argila{--bg:#E9D9C6;--txt:#3F2A1E;--soft:#8C715C;--line:#D6BFA5;--ink:#8C5A3C;--acc:#B4502D;--acc2:#4F7A6A;--ok:#5F8A55;--ring:0 0 0 0 transparent;--drop:0 10px 24px -10px rgba(90,52,28,.45);--rad:26px}
+body.look-galeria.look-galeria{--bg:#FFFFFF;--txt:#111111;--soft:#8A8A8A;--line:#E4E4E4;--ink:#111111;--acc:#D62B1F;--acc2:#111111;--ok:#2E7D46;--ring:0 0 0 0 transparent;--drop:0 -1px 0 0 #111;--rad:0px}
+body.lk .card{border-radius:var(--rad)!important;box-shadow:var(--ring),var(--drop)!important}
+body.lk button,body.lk .ico,body.lk input,body.lk .pin{border-radius:var(--rad)!important}
+body.lk .nav button.on{background:var(--ink)!important;color:var(--bg)!important}
+body.look-argila .card{background:#F4E9DA}
+body.look-argila .nav button,body.look-argila .ico{background:#F4E9DA}
+body.look-tinta h1,body.look-tinta h2.sec,body.look-riso h1,body.look-riso h2.sec,body.look-argila h1,body.look-argila h2.sec{font-family:'Lora',serif!important;font-style:italic;letter-spacing:0}
+body.look-tinta h1,body.look-riso h1{font-size:30px}
+body.look-caderno h1,body.look-caderno h2.sec{font-family:'Caveat',cursive!important;letter-spacing:.02em;text-transform:none}
+body.look-caderno h1{font-size:36px}
+body.look-terminal,body.look-terminal button,body.look-terminal input,body.look-terminal h1,body.look-terminal .t{font-family:'IBM Plex Mono',monospace!important}
+/* modo escuro nos aspetos claros */
+body.lk.dark:not(.look-terminal){--bg:#141316;--txt:#EFEAE0;--soft:#A39E95;--line:#4A4750;--ink:#CFC8B8;--acc:#FF6F52;--acc2:#6FB0FF;background-image:none}
+body.look-argila.dark .card,body.look-argila.dark .nav button,body.look-argila.dark .ico{background:#201C1B}
+#mnAsp{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px}
+#mnAsp button{font-size:12px;padding:7px 10px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer;border-radius:9px}
+#mnAsp button.sel{background:var(--txt);color:var(--bg)}
 </style>
 <script>
-// segundo aspeto "Tinta": troca as sombras suaves por contornos, sem mexer no layout
 (function(){
  let css="";
  for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules;}catch(e){continue;}
   for(const r of rules){
    const bs=r.style&&r.style.boxShadow;if(!bs||!bs.includes("--sh-"))continue;
-   const sel=r.selectorText.split(/,(?![^(]*\))/).map(x=>{x=x.trim();return /^body/.test(x)?x.replace(/^body/,"body.look2"):"body.look2 "+x;}).join(",");
-   css+=sel+(bs.includes("inset")?"{box-shadow:inset 0 0 0 1.5px var(--ink)!important;background-color:color-mix(in srgb,var(--ink) 8%,var(--bg))}":"{box-shadow:0 0 0 1.5px var(--ink)!important}");
+   const sel=r.selectorText.split(/,(?![^(]*\))/).map(x=>{x=x.trim();return /^body/.test(x)?x.replace(/^body/,"body.lk"):"body.lk "+x;}).join(",");
+   css+=sel+(bs.includes("inset")?"{box-shadow:inset 0 0 0 1.5px var(--ink)!important;background-color:color-mix(in srgb,var(--ink) 9%,var(--bg))}":"{box-shadow:var(--ring)!important}");
   }
  }
- css+="body.look2 .card{box-shadow:0 0 0 1.5px var(--ink),5px 5px 0 1px var(--ink)!important}";
- const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
- const aplica=v=>document.body.classList.toggle("look2",v);
- try{aplica(localStorage.getItem("station:aspeto")==="tinta");}catch(e){}
- const box=document.getElementById("mnBox");
- const i=document.createElement("div");i.className="mi";i.id="mnAspeto";i.innerHTML="<b>Aspeto</b><span>Alterna entre Suave e Tinta</span>";
- i.onclick=()=>{const v=!document.body.classList.contains("look2");aplica(v);try{localStorage.setItem("station:aspeto",v?"tinta":"suave");}catch(e){}box.classList.remove("on");};
- const def=[...box.querySelectorAll("h6")].find(h=>h.textContent==="Definições");def.after(i);
+ const st=document.createElement("style");st.textContent=css+"body.lk .card{box-shadow:var(--ring),var(--drop)!important}";document.head.appendChild(st);
+ const L=["suave","tinta","caderno","terminal","riso","argila","galeria"];
+ const box=document.getElementById("mnBox"), row=document.createElement("div");row.id="mnAsp";
+ const aplica=v=>{if(!L.includes(v))v="suave";const c=document.body.classList;L.forEach(x=>c.remove("look-"+x));c.toggle("lk",v!=="suave");if(v!=="suave")c.add("look-"+v);row.querySelectorAll("button").forEach(b=>b.classList.toggle("sel",b.dataset.l===v));};
+ L.forEach(n=>{const b=document.createElement("button");b.type="button";b.dataset.l=n;b.textContent=n[0].toUpperCase()+n.slice(1);b.onclick=e=>{e.stopPropagation();aplica(n);try{localStorage.setItem("station:aspeto",n);}catch(x){}};row.appendChild(b);});
+ const def=[...box.querySelectorAll("h6")].find(h=>h.textContent==="Definições");def.before(Object.assign(document.createElement("h6"),{textContent:"Aspeto"}),row);
+ let v="suave";try{v=localStorage.getItem("station:aspeto")||"suave";}catch(e){}
+ aplica(v);
+})();
+</script>
+<style>
+#foco{position:fixed;inset:0;z-index:100000;background:#020202;color:#d8d4cc;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:28px;text-align:center;overflow:auto;font-family:'Inter',sans-serif}
+#foco.on{display:flex}
+#foco h3{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.3em;text-transform:uppercase;color:#555}
+#foco .tit{font-size:clamp(22px,4vw,40px);font-weight:500;max-width:900px}
+#foco .rel{font:500 clamp(70px,18vw,200px)/1 'IBM Plex Mono',monospace;color:#ece8df;font-variant-numeric:tabular-nums}
+#foco button{background:none;border:1px solid #2c2c2c;color:#8a867f;border-radius:12px;padding:12px 18px;font-size:14px;cursor:pointer}
+#foco button.sel,#foco button.pri{border-color:#d8d4cc;color:#f4f1ea}
+#foco .linha{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#foco .lista{display:flex;flex-direction:column;gap:6px;width:min(560px,100%);max-height:34vh;overflow:auto}
+#foco .lista button{text-align:left}
+#foco input{background:none;border:1px solid #2c2c2c;color:#ece8df;border-radius:12px;padding:12px;font-size:16px;width:min(560px,100%)}
+#btnFoco{height:30px;padding:0 10px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;background:#0b0b0b;color:#f4f1ea;border:none;border-radius:9px;cursor:pointer}
+</style>
+<div id="foco"></div>
+<script>
+(function(){
+ const el=document.getElementById("foco"), K="station:foco";
+ let F=null,iv=null,lock=null,sel=null,min_=60;
+ const ler=()=>{try{return JSON.parse(localStorage.getItem(K));}catch(e){return null;}};
+ const guardar=v=>{try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K);}catch(e){}};
+ const acordado=async()=>{try{lock=await navigator.wakeLock.request("screen");}catch(e){}};
+ function fechar(){clearInterval(iv);F=null;window.emFoco=false;guardar(null);el.classList.remove("on");try{lock&&lock.release();}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
+ function escolher(){
+  if(!D)return;
+  const h=hoje(), ts=D.tarefas.filter(t=>t.data===h&&!["concluída","arquivada"].includes(t.estado));
+  sel=null;min_=60;
+  el.innerHTML='<h3>super focus</h3><div class="lista"></div><input placeholder="ou escreve o que vais fazer"><div class="linha" data-m></div><div class="linha"><button class="pri" data-go>começar</button><button data-x>cancelar</button></div>';
+  const lista=el.querySelector(".lista"), inp=el.querySelector("input");
+  ts.forEach(t=>{const b=document.createElement("button");b.textContent=(t.projecto&&t.projecto!=="Inbox"?t.projecto+" · ":"")+t.titulo;b.onclick=()=>{sel=t;inp.value="";lista.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b));};lista.appendChild(b);});
+  inp.oninput=()=>{sel=null;lista.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));};
+  const m=el.querySelector("[data-m]");
+  [25,45,60,90].forEach(n=>{const b=document.createElement("button");b.textContent=n+" min";b.className=n===min_?"sel":"";b.onclick=()=>{min_=n;m.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b));};m.appendChild(b);});
+  el.querySelector("[data-x]").onclick=fechar;
+  el.querySelector("[data-go]").onclick=()=>{const tit=sel?sel.titulo:inp.value.trim();if(!tit){inp.focus();return;}comecar(sel?sel.id:null,tit,min_);};
+  el.classList.add("on");
+ }
+ async function comecar(tid,titulo,mins){
+  window.emFoco=true;
+  try{somCtx().resume();}catch(e){}
+  try{(el.requestFullscreen||el.webkitRequestFullscreen).call(el);}catch(e){}
+  if(tid){if(!D.timer||D.timer.tid!==tid)await toggleTimer(tid);}
+  else{if(D.timer)await pararTimer(true);D.timer={tid:null,proj:titulo,titulo,inicio:Date.now(),dia:hoje(),extra:true,pausadoTotal:0,pausadoEm:null};await save();}
+  F={tid,titulo,mins,fim:Date.now()+mins*60000,inicio:D.timer&&D.timer.inicio};guardar(F);correr();
+ }
+ // regista no tracker só o tempo planeado, mesmo que o ecrã tenha adormecido
+ async function parar(){
+  if(F&&D.timer&&D.timer.inicio===F.inicio){
+   const max=F.mins*60000;
+   if(timerDecorridoMs()>max)D.timer.inicio=Date.now()-max-(D.timer.pausadoTotal||0);
+   await pararTimer(true);
+  }
+ }
+ function correr(){
+  window.emFoco=true;acordado();el.classList.add("on");
+  el.innerHTML='<h3>super focus</h3><div class="tit"></div><div class="rel"></div><div class="linha"><button data-ok>já acabei</button><button data-x>sair</button></div>';
+  el.querySelector(".tit").textContent=F.titulo;
+  el.querySelector("[data-ok]").onclick=()=>acabar(true);
+  const x=el.querySelector("[data-x]");let c=0;
+  x.onclick=async()=>{if(Date.now()-c<3000){clearInterval(iv);await parar();fechar();}else{c=Date.now();x.textContent="sair mesmo? toca outra vez";setTimeout(()=>x.textContent="sair",3000);}};
+  const passo=()=>{if(!F)return;const r=Math.max(0,F.fim-Date.now());const t=Math.ceil(r/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
+   el.querySelector(".rel").textContent=(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0");
+   if(r<=0)acabar(false);};
+  clearInterval(iv);iv=setInterval(passo,500);passo();
+ }
+ async function acabar(antes){
+  clearInterval(iv);const f=F;await parar();guardar(null);
+  if(!antes)beep();
+  el.innerHTML='<h3>'+(antes?"feito":"tempo")+'</h3><div class="tit"></div><div class="linha">'+(f.tid?'<button class="pri" data-c>tarefa concluída</button>':'')+'<button data-mais>mais 10 min</button><button data-x>fechar</button></div>';
+  el.querySelector(".tit").textContent=f.titulo;
+  el.querySelector("[data-x]").onclick=fechar;
+  el.querySelector("[data-mais]").onclick=()=>comecar(f.tid,f.titulo,10);
+  const c=el.querySelector("[data-c]");if(c)c.onclick=async()=>{const t=D.tarefas.find(x=>x.id===f.tid);if(t){t.estado="concluída";await save();rAll();}fechar();};
+ }
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&window.emFoco)acordado();});
+ const b=document.createElement("button");b.id="btnFoco";b.type="button";b.textContent="FOCUS";b.title="Super focus";b.onclick=escolher;
+ const h=document.querySelector(".headicos");h.insertBefore(b,h.firstChild);
+ // recarregou a meio: retoma
+ const g=ler();
+ if(g){el.classList.add("on");window.emFoco=true;const w=setInterval(()=>{if(D&&D.tarefas){clearInterval(w);setTimeout(()=>{F=g;correr();},800);}},300);}
 })();
 </script>
 </body>
