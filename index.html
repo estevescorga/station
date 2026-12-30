@@ -821,6 +821,40 @@ body.paused #pauseTint{opacity:1;}
 .wcell{background:var(--bg);border-radius:12px;padding:9px 10px;min-height:calc((100vh - 300px)/4);font-size:11px;box-shadow:inset 2px 2px 6px var(--sh-d),inset -2px -2px 6px var(--sh-l);transition:box-shadow .15s;}
 .bfer{font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:none;color:inherit;border-radius:8px;padding:4px 7px;margin-left:auto;margin-right:4px;cursor:pointer;opacity:.55}
 .bfer.on{opacity:1;color:var(--acc);border-color:var(--acc)}
+.tl-ano{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tl-ano b{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.tl-p{font:500 12px 'Inter',sans-serif;color:inherit;background:color-mix(in srgb,var(--c,#999) 18%,var(--bg));border:none;border-left:4px solid var(--c,#999);border-radius:8px;padding:7px 12px;cursor:pointer}
+.tl-p.novo{--c:var(--soft)}
+.tl-scroll{overflow-x:auto;padding:10px}
+.tl{display:grid;gap:5px 4px;position:relative}
+.tl-col{border-left:1px dashed var(--line);z-index:0}
+.tl.alto .tl-col{border-left:none;border-top:1px dashed var(--line)}
+.tl-col.agora{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.tl-mes{z-index:1;background:none;border:none;color:var(--soft);font:600 11px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em;padding:6px 2px;cursor:pointer}
+.tl-mes small{margin-left:5px;opacity:.6;font-size:12px}
+.tl.alto .tl-mes{align-self:start}
+.tl.alto .tl-mes small{display:block;margin:2px 0 0}
+.tl-mes.agora{color:var(--acc)}
+.tl-bar{z-index:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
+.tl-bar span{font:500 9px 'IBM Plex Mono',monospace;color:var(--soft)}
+.tl-bar div{height:54px;width:55%;display:flex;flex-direction:column-reverse}
+.tl-bar i{display:block;width:100%;flex:none}
+.tl.alto .tl-bar{justify-content:flex-start;align-items:stretch;padding-top:6px}
+.tl.alto .tl-bar div{height:10px;width:100%;flex-direction:row}
+.tl.alto .tl-bar i{height:100%}
+.tl-b{z-index:1;min-width:0;background:color-mix(in srgb,var(--c) 22%,var(--bg));border-left:4px solid var(--c);border-radius:8px;padding:6px 7px;font-size:11px;line-height:1.25;cursor:pointer;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.tl.alto .tl-b{border-left:none;border-top:4px solid var(--c)}
+.tl-b.leve{background:color-mix(in srgb,var(--c) 10%,var(--bg));border-style:dashed}
+.tl-b.fora{opacity:.18}
+.tl-b em{display:flex;gap:3px}
+.tl-b em i{width:6px;height:6px;border-radius:50%}
+.tl-f{background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;cursor:pointer}
+.tl-f.on{border-color:var(--txt)}
+.tl-ctxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
+.tl-ctx{font-size:11px;display:flex;flex-direction:column;gap:2px;border-top:2px solid var(--line);padding-top:6px}
+.tl-ctx.agora{border-color:var(--acc)}
+.tl-ctx b{font:600 10px 'IBM Plex Mono',monospace;text-transform:uppercase}
+.tl-ctx .prep{color:var(--soft)}
 .wcell.folga{background:color-mix(in srgb, var(--acc) 6%, var(--bg));}
 .wcell.today{box-shadow:inset 0 0 0 2px var(--acc), inset 2px 2px 6px var(--sh-d),inset -2px -2px 6px var(--sh-l);}
 .wcell.dragover{box-shadow:inset 0 0 0 2px var(--acc2);}
@@ -1309,7 +1343,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 11:20</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 12:47</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -5106,14 +5140,18 @@ function fecharMeta(){$("metaOvl").classList.remove("on");metaCtx=null;}
 function abrirMeta(ctx){
  metaCtx=ctx;
  const MESN=["o ano inteiro","janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
- $("metaTit").textContent=ctx.id?"Editar objectivo":"Novo objectivo · "+MESN[ctx.mes];
+ $("metaTit").textContent=ctx.id?"Editar objectivo · "+MESN[ctx.mes]:"Novo objectivo · "+MESN[ctx.mes];
  $("metaInput").value=ctx.titulo||"";
  rMetaCats();
  const lb=$("metaLight");
  lb.classList.toggle("on",!!ctx.light);
  lb.onclick=()=>{metaCtx.light=!metaCtx.light;lb.classList.toggle("on",!!metaCtx.light);};
+ let del=$("metaDel");
+ if(!del){del=document.createElement("button");del.id="metaDel";del.type="button";del.className="btn";del.textContent="apagar objectivo";del.style.cssText="color:var(--acc);margin-right:auto";$("metaOk").parentNode.prepend(del);}
+ del.hidden=!ctx.id;
+ del.onclick=()=>{const id=ctx.id,t=ctx.titulo;fecharMeta();confirmar("Apagar objectivo?",t,async()=>{D.metasAnuais=D.metasAnuais.filter(x=>x.id!==id);await save();rAnual();rHome();});};
  $("metaOvl").classList.add("on");
- setTimeout(()=>$("metaInput").focus(),60);
+ if(!ctx.id)setTimeout(()=>$("metaInput").focus(),60);
  $("metaOk").onclick=async()=>{
   const t=$("metaInput").value.trim();
   if(!t){setSt("escreve o objectivo");return;}
@@ -5180,74 +5218,89 @@ function editarMeta(id){
  const m=(D.metasAnuais||[]).find(x=>x.id===id);if(!m)return;
  abrirMeta({id:m.id,mes:m.mes,cats:catsDe(m),titulo:m.titulo,light:m.light});
 }
+/* vista anual: linha do tempo. Deitado (ecrã largo) o tempo corre na horizontal, ao alto na vertical */
+let anualFiltro=null;
+const ALTO=window.matchMedia("(orientation: portrait)");
+ALTO.addEventListener("change",()=>{if(agModo==="anual"&&D)rAnual();});
+function blocosAnuais(){
+ const norm=t=>(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+ const g={};
+ (D.metasAnuais||[]).filter(x=>x.mes>0).forEach(x=>{(g[norm(x.titulo)]=g[norm(x.titulo)]||[]).push(x);});
+ const out=[];
+ Object.values(g).forEach(l=>{
+  l.sort((a,b)=>a.mes-b.mes);
+  let b=null;
+  l.forEach(x=>{
+   if(b&&x.mes<=b.fim+1){b.fim=x.mes;b.itens.push(x);}
+   else{b={ini:x.mes,fim:x.mes,itens:[x],titulo:x.titulo};out.push(b);}
+  });
+ });
+ out.forEach(b=>{b.cats=[...new Set(b.itens.flatMap(catsDe))];b.light=b.itens.every(x=>x.light);});
+ const ordem=Object.keys(CATS_ANUAL), po=b=>{const k=ordem.indexOf(b.cats[0]);return k<0?9:k;};
+ out.sort((a,b)=>po(a)-po(b)||a.ini-b.ini||b.fim-a.fim);
+ const faixas=[];
+ out.forEach(b=>{
+  let f=faixas.findIndex(o=>o.every(x=>b.fim<x.ini||b.ini>x.fim));
+  if(f<0){f=faixas.length;faixas.push([]);}
+  faixas[f].push(b);b.faixa=f;
+ });
+ return {blocos:out,n:Math.max(1,faixas.length)};
+}
 function rAnual(){
  const box=$("anualGrid");if(!box)return;
- const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
- const {aconteceM,prepararM}=calcOportunidadesPorMes();
- const mesAtual=new Date().getMonth();
  if(!D.metasAnuais)D.metasAnuais=[];
- // dois blocos de destaque: ano inteiro + mês atual
- const doAno=D.metasAnuais.filter(x=>x.mes===0);
- const doMes=D.metasAnuais.filter(x=>x.mes===mesAtual+1);
- // bloco único de foco: ano inteiro + mês atual, organizados por categoria
- const topo=$("anualTopo");
- const cats=Object.keys(CATS_ANUAL);
-
- if(topo)topo.innerHTML=`
-  <div class="card anobox">
-   <div class="focotop">
-    <div><div class="ecmn" style="margin:0">todo o ano</div><div class="hsub" style="margin-top:2px">objectivos permanentes, sem mês atribuído</div></div>
-    <button class="btn" data-anadd="0" style="font-size:10px;padding:6px 11px">+ objectivo</button>
-   </div>
-   <div class="anualMetas">${doAno.map(x=>metaLinha(x,true)).join("")||`<div class="hsub">sem objectivos</div>`}</div>
-  </div>
-  <div class="card focobox">
-   <div class="focotop">
-    <div>
-     <div class="ecmn" style="margin:0;color:var(--acc)">${MESES[mesAtual]} · agora</div>
-     ${aconteceM[mesAtual].length?`<div class="mesprep" style="margin-top:4px"><span class="eclbl">acontece</span> ${esc(aconteceM[mesAtual].join(" · "))}</div>`:""}
-     ${prepararM[mesAtual].length?`<div class="mesprep" style="margin-top:3px"><span class="eclbl prep">a preparar</span> ${esc(prepararM[mesAtual].join(" · "))}</div>`:""}
-    </div>
-    <button class="btn" data-anadd="${mesAtual+1}" style="font-size:10px;padding:6px 11px">+ objectivo</button>
-   </div>
-   <div class="anualMetas">${doMes.map(x=>metaLinha(x,true)).join("")||`<div class="hsub">sem objectivos</div>`}</div>
-  </div>`;
- // linhas por mês: mês à esquerda, preparação e objectivos à direita
- box.innerHTML=MESES.map((m,i)=>{
-  const mn=i+1;
-  const metas=D.metasAnuais.filter(x=>x.mes===mn);
-  const prep=prepararM[i],acon=aconteceM[i];
-  const vazio=!metas.length&&!prep.length&&!acon.length;
-  return `<div class="card mesrow${i===mesAtual?" now":""}${vazio?" vazio":""}">
-    <div class="mescol">
-     <span class="mesnome">${m}</span>
-     <button class="ico anualAdd" data-anadd="${mn}" title="Novo objectivo">+</button>
-    </div>
-    <div class="mesconteudo">
-     ${acon.length?`<div class="mesprep mesacon"><span class="eclbl">acontece</span> ${esc(acon.join(" · "))}</div>`:""}
-     ${prep.length?`<div class="mesprep"><span class="eclbl prep">a preparar</span> ${esc(prep.join(" · "))}</div>`:""}
-     ${metas.length?`<div class="anualMetas">${metas.map(x=>metaLinha(x,true)).join("")}</div>`:""}
-     ${vazio?`<span class="hsub">—</span>`:""}
-    </div>
-   </div>`;
- }).join("");
- // legenda das categorias
+ const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+ const {aconteceM,prepararM}=calcOportunidadesPorMes();
+ const agora=new Date().getMonth(), alto=ALTO.matches;
+ const {blocos,n}=blocosAnuais();
+ const cor=k=>(CATS_ANUAL[k]||{}).cor||"#999";
+ // carga por mês: cada objectivo vale 1, repartido pelas suas categorias
+ const carga=MESES.map((m,i)=>{
+  const l=D.metasAnuais.filter(x=>x.mes===i+1),c={};
+  l.forEach(x=>{const k=catsDe(x);(k.length?k:["?"]).forEach(q=>c[q]=(c[q]||0)+1/(k.length||1));});
+  return {tot:l.length,c};
+ });
+ const max=Math.max(1,...carga.map(c=>c.tot));
+ // posição na grelha: deitado, mês = coluna; ao alto, mês = linha
+ const pos=(m1,m2,faixa)=>alto?`grid-row:${m1}/${m2+1};grid-column:${faixa}`:`grid-column:${m1}/${m2+1};grid-row:${faixa}`;
+ let h="";
+ const base=alto?3:4; // primeira faixa de objectivos
+ for(let i=0;i<12;i++){
+  h+=`<div class="tl-col${i===agora?" agora":""}" style="${alto?`grid-row:${i+1};grid-column:1/-1`:`grid-column:${i+1};grid-row:1/-1`}"></div>`;
+  h+=`<button type="button" class="tl-mes${i===agora?" agora":""}" data-anadd="${i+1}" title="novo objectivo" style="${pos(i+1,i+1,1)}">${MESES[i]}<small>+</small></button>`;
+  const seg=Object.entries(carga[i].c).map(([k,v])=>`<i style="${alto?"width":"height"}:${v/max*100}%;background:${cor(k)}"></i>`).join("");
+  h+=`<div class="tl-bar" style="${pos(i+1,i+1,2)}"><span>${carga[i].tot||""}</span><div>${seg}</div></div>`;
+ }
+ blocos.forEach(b=>{
+  const c=cor(b.cats[0]), fora=anualFiltro&&!b.cats.includes(anualFiltro);
+  h+=`<div class="tl-b${b.light?" leve":""}${fora?" fora":""}" style="--c:${c};${pos(b.ini,b.fim,base+b.faixa)}" data-bids="${b.itens.map(x=>x.id+":"+x.mes).join(",")}" data-ini="${b.ini}" data-fim="${b.fim}">
+   <span>${esc(b.titulo)}</span><em>${b.cats.map(k=>`<i style="background:${cor(k)}"></i>`).join("")}</em></div>`;
+ });
+ const cols=alto?`38px 34px repeat(${n},minmax(88px,1fr))`:`repeat(12,minmax(78px,1fr))`;
+ const rows=alto?`repeat(12,minmax(64px,auto))`:`auto 70px 4px repeat(${n},auto)`;
+ // ao alto, a coluna 3 em diante são as faixas
+ const contexto=MESES.map((m,i)=>(aconteceM[i].length||prepararM[i].length)?`<div class="tl-ctx${i===agora?" agora":""}"><b>${m}</b>${aconteceM[i].length?`<span>${esc(aconteceM[i].join(" · "))}</span>`:""}${prepararM[i].length?`<span class="prep">preparar: ${esc(prepararM[i].join(" · "))}</span>`:""}</div>`:"").join("");
+ const perm=D.metasAnuais.filter(x=>x.mes===0);
+ box.innerHTML=`
+  <div class="tl-ano"><b>todo o ano</b>${perm.map(x=>`<button type="button" class="tl-p" style="--c:${cor(catsDe(x)[0])}" data-anedit="${x.id}">${esc(x.titulo)}</button>`).join("")}<button type="button" class="tl-p novo" data-anadd="0">+</button></div>
+  <div class="tl-scroll card"><div class="tl ${alto?"alto":"deitado"}" style="grid-template-columns:${cols};grid-template-rows:${rows}">${h}</div></div>
+  <div class="tl-ctxs">${contexto}</div>`;
+ const topo=$("anualTopo");if(topo)topo.innerHTML="";
  const leg=$("anualLeg");
- if(leg)leg.innerHTML=Object.keys(CATS_ANUAL).map(k=>`<span class="catleg">${iconeCat(k,12)}${CATS_ANUAL[k].nome}</span>`).join("");
- document.querySelectorAll("[data-anadd]").forEach(b=>b.addEventListener("click",()=>novaMeta(+b.dataset.anadd)));
- document.querySelectorAll("[data-andel]").forEach(b=>b.addEventListener("click",()=>{
-  const m=D.metasAnuais.find(x=>x.id===b.dataset.andel);
-  confirmar("Apagar objectivo?",m?m.titulo:"",async()=>{
-   D.metasAnuais=D.metasAnuais.filter(x=>x.id!==b.dataset.andel);
-   await save();rAnual();rHome();
-  });
- }));
- document.querySelectorAll("[data-anedit]").forEach(b=>b.addEventListener("click",()=>editarMeta(b.dataset.anedit)));
- document.querySelectorAll("[data-antit]").forEach(el=>el.addEventListener("blur",async()=>{
-  const m=D.metasAnuais.find(x=>x.id===el.dataset.antit);
-  const t=el.textContent.trim();
-  if(m&&t&&t!==m.titulo){m.titulo=t;await save();rHome();}
- }));
+ if(leg){
+  leg.innerHTML=Object.keys(CATS_ANUAL).map(k=>`<button type="button" class="catleg tl-f${anualFiltro===k?" on":""}" data-f="${k}">${iconeCat(k,12)}${CATS_ANUAL[k].nome}</button>`).join("");
+  leg.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{anualFiltro=anualFiltro===b.dataset.f?null:b.dataset.f;rAnual();});
+ }
+ box.querySelectorAll("[data-anadd]").forEach(b=>b.onclick=()=>novaMeta(+b.dataset.anadd));
+ box.querySelectorAll("[data-anedit]").forEach(b=>b.onclick=()=>editarMeta(b.dataset.anedit));
+ // num bloco de vários meses, edita-se o mês onde se toca
+ box.querySelectorAll("[data-bids]").forEach(el=>el.onclick=e=>{
+  const r=el.getBoundingClientRect(),ini=+el.dataset.ini,fim=+el.dataset.fim;
+  const f=alto?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;
+  const m=Math.min(fim,Math.max(ini,ini+Math.floor(f*(fim-ini+1))));
+  const l=el.dataset.bids.split(",").map(x=>x.split(":"));
+  editarMeta((l.find(x=>+x[1]===m)||l[0])[0]);
+ });
 }
 function rSemana(){
  const g=$("wGrid");g.innerHTML="";
