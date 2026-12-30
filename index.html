@@ -853,7 +853,16 @@ body.paused #pauseTint{opacity:1;}
 .tl.alto .tl-b span{-webkit-line-clamp:4}
 .tl-b.leve{background:var(--bg);border:1px dashed var(--line)}
 .tl-b.fora{opacity:.18}
-.tl-b{position:relative;margin:0 1px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tl-b.hoje{background:color-mix(in srgb,#E0301E 17%,var(--bg));box-shadow:inset 0 0 0 1px #E0301E;font-weight:600}
+.tl-b.ano{font-weight:500}
+.tl.alto .tl-b.ano{justify-content:flex-start}
+.tl-fest{z-index:2;min-width:0;background:none;border:none;border-left:1px solid var(--soft);color:var(--txt);text-align:left;white-space:nowrap;font:500 8.5px 'Inter',sans-serif;padding:0 0 1px 3px;cursor:pointer}
+.tl-fest small{margin-left:3px;color:var(--soft);font:500 8px 'IBM Plex Mono',monospace}
+.tl-fest.dir{border-left:none;border-right:1px solid var(--soft);text-align:right;padding:0 3px 1px 0}
+.tl.alto .tl-fest{border-left:none;white-space:normal;line-height:1.05;align-self:start;overflow:hidden}
+.tl-fest-l{z-index:0;pointer-events:none;justify-self:start;align-self:stretch;width:1px;background:color-mix(in srgb,var(--txt) 28%,transparent)}
+.tl.alto .tl-fest-l{justify-self:stretch;align-self:start;width:auto;height:1px}
+.tl-b{position:relative;margin:0 1px;background-clip:padding-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .tl.alto .tl-b{margin:1px 0;overflow:hidden}
 .tl-b s{display:none;text-decoration:none}
 .tl-b.sel{outline:2px solid var(--txt);z-index:3;touch-action:none;cursor:grab;padding-left:14px;padding-right:14px;min-height:30px}
@@ -882,6 +891,44 @@ body.paused #pauseTint{opacity:1;}
 .tl-ctx.agora{border-color:var(--acc)}
 .tl-ctx b{font:600 10px 'IBM Plex Mono',monospace;text-transform:uppercase}
 .tl-ctx .prep{color:var(--soft)}
+.nt{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;align-items:start}
+.nt-lado{padding:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.nt-lado #ntBusca{width:100%;margin-bottom:14px}
+.nt-sec{margin-bottom:14px}
+.nt-sech{display:flex;align-items:center;gap:2px;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:4px}
+.nt-secn{flex:1;min-width:0;text-align:left;background:none;border:none;color:var(--txt);cursor:pointer;font:700 14px 'Inter',sans-serif;padding:4px 0}
+.nt-secn i{font-style:normal;color:var(--soft);display:inline-block;width:16px}
+.nt-secn small{font:500 10px 'IBM Plex Mono',monospace;color:var(--soft);margin-left:6px}
+.nt-mini{background:none;border:none;color:var(--soft);cursor:pointer;font-size:13px;width:28px;height:28px}
+.nt-lista{min-height:6px}
+.nt-item{font:400 12.5px/1.35 'Inter',sans-serif;padding:6px 8px 6px 16px;border-radius:7px;cursor:pointer;color:var(--txt)}
+.nt-item:hover{background:color-mix(in srgb,var(--txt) 6%,transparent)}
+.nt-item.on{background:color-mix(in srgb,var(--acc) 13%,transparent);font-weight:600}
+.nt-nova{background:none;border:1px dashed var(--line);color:var(--soft);border-radius:8px;width:100%;padding:8px;cursor:pointer;font-size:11.5px}
+.nt-barra{position:sticky;top:8px;z-index:5;display:flex;flex-wrap:wrap;gap:3px;padding:7px 10px;margin-bottom:12px;background:var(--bg)}
+.nt-barra button{background:none;border:none;color:var(--txt);cursor:pointer;font:500 12px 'Inter',sans-serif;min-width:30px;height:30px;padding:0 8px;border-radius:7px}
+.nt-barra button:hover{background:color-mix(in srgb,var(--txt) 8%,transparent)}
+.nt-barra button[data-c="voltar"]{display:none}
+.nt-barra span{width:1px;background:var(--line);margin:4px 5px}
+.nt-papel{padding:clamp(20px,5vw,64px);min-height:70vh;background:color-mix(in srgb,#fff 55%,var(--bg))}
+body.dark .nt-papel,body[data-theme="REC"] .nt-papel,body.look-terminal .nt-papel{background:var(--bg)}
+.nt-papel>*{max-width:680px;margin-left:auto;margin-right:auto}
+.nt-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font:500 10px 'IBM Plex Mono',monospace;color:var(--soft);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.nt-meta select{background:none;border:none;color:var(--acc);font:600 10px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em;cursor:pointer}
+#ntTit{font:600 clamp(24px,3.2vw,34px)/1.2 'Lora',serif;letter-spacing:0;text-transform:none;outline:none;margin-bottom:18px;padding-bottom:14px;border-bottom:2px solid var(--txt)}
+#ntCorpo{font:400 15px/1.75 'Inter',sans-serif;outline:none;min-height:40vh;white-space:pre-wrap;overflow-wrap:anywhere}
+#ntCorpo h1,#ntCorpo h2{font:600 22px/1.3 'Lora',serif;margin:24px 0 8px;text-transform:none;letter-spacing:0;color:var(--txt)}
+#ntCorpo h3{font:700 15.5px/1.4 'Inter',sans-serif;margin:18px 0 4px;text-transform:none;letter-spacing:0;color:var(--txt)}
+#ntCorpo ul,#ntCorpo ol{margin:6px 0 10px 24px;white-space:normal}
+#ntCorpo li{margin-bottom:3px}
+#ntCorpo blockquote{border-left:3px solid var(--acc);margin:12px 0;padding:4px 0 4px 16px;font:italic 16px/1.6 'Lora',serif}
+#ntCorpo hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+#ntCorpo mark,#ntCorpo span[style*="background"]{color:#222}
+#ntCorpo .ck{display:flex;gap:10px;align-items:flex-start;margin:4px 0}
+#ntCorpo .ck input{margin-top:6px;accent-color:var(--acc)}
+#ntCorpo .ck span{flex:1}
+@media(max-width:800px){.nt{grid-template-columns:minmax(0,1fr)}.nt-lado{position:static;max-height:none}.nt-folha{display:none}.nt.aberta .nt-lado{display:none}.nt.aberta .nt-folha{display:block}.nt-barra button[data-c="voltar"]{display:block}}
+@media print{body.nt-print>*:not(.wrap),body.nt-print .wrap>*:not(#v-NOTASRIMA),body.nt-print .nt-lado,body.nt-print .nt-barra,body.nt-print .nt-meta,body.nt-print #alertaVeu{display:none!important}body.nt-print{background:#fff;color:#000;padding:0}body.nt-print::after{display:none}body.nt-print .nt{display:block}body.nt-print .nt-folha{display:block}body.nt-print .nt-papel{box-shadow:none!important;background:#fff!important;padding:0;min-height:0}}
 .wcell.folga{background:color-mix(in srgb, var(--acc) 6%, var(--bg));}
 .wcell.today{box-shadow:inset 0 0 0 2px var(--acc), inset 2px 2px 6px var(--sh-d),inset -2px -2px 6px var(--sh-l);}
 .wcell.dragover{box-shadow:inset 0 0 0 2px var(--acc2);}
@@ -1114,7 +1161,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
     <a class="ico glink" href="https://news.google.com" target="_blank" rel="noopener" title="Google Notícias"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9h4"/><path d="M10 6h8M10 10h8M10 14h4"/></svg></a>
     <span class="hsep"></span>
     <button class="ico" style="width:30px;height:30px;font-size:13px" title="Pessoal" onclick="goPessoal()">@</button>
-    <button class="ico" style="width:30px;height:30px" title="Notas práticas" onclick="goNotasRima()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></button>
     <button class="ico" style="width:30px;height:30px" title="Tarefas de casa" onclick="abrirCasa()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9.5" r="3"/><path d="M10.4 12.2 9.3 19.5h5.4l-1.1-7.3"/></svg></button>
     <button class="ico" style="width:30px;height:30px" title="Light tasks" onclick="abrirLight()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5c0 7-6 12-13 12H4c0-7 5-12 12-12 2 0 4 0 4 0Z"/><path d="M4 21c2-5 6-8 11-9"/></svg></button>
     <button class="ico" style="width:30px;height:30px" title="Tracker" onclick="goTracker()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg></button>
@@ -1132,6 +1178,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
   <button data-v="RIMA" class="navsec ns-cli">Clientes</button>
   <button data-v="COMERCIAL" class="navsec ns-int">Rima</button>
   <button data-v="REC" class="navsec ns-rec">Rec</button>
+  <button type="button" id="navNotas">Notas</button>
   <button data-v="TAREFAS">Tarefas</button>
   <button data-v="GESTAO">Gestão</button>
   <button data-v="REGISTOS">Registos</button>
@@ -1370,7 +1417,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 15:09</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 16:00</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -1413,16 +1460,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 
 <!-- ============ TAREFAS (global, filtros) ============ -->
 <div class="view" id="v-NOTASRIMA">
-  <div class="card" style="padding:14px 18px;margin-bottom:20px">
-   <input class="pin" id="nqBusca" placeholder="procurar em notas, ideias e documentos…" style="width:100%"/>
-   <div id="nqRes" style="margin-top:10px"></div>
-  </div>
-  <div id="nqNormal">
-  <h2 class="sec" style="display:flex;justify-content:space-between;align-items:center">Ideias soltas<span style="display:flex;gap:6px;align-items:center"><span class="hsub" style="margin:0;font-size:9.5px">ditadas ao telemóvel, recolhidas no SYNC</span><button class="ico" style="width:28px;height:28px" title="Nova ideia solta" onclick="addIdeiaSolta()">＋</button></span></h2>
-  <div class="card" style="padding:10px 0;margin-bottom:26px" id="soltasLista"></div>
-  <h2 class="sec" style="display:flex;justify-content:space-between;align-items:center">Notas práticas<button class="ico" style="width:28px;height:28px" title="Nova secção" onclick="editarSeccao(null)">＋</button></h2>
-  <div class="cadgrid" id="cadGrid"></div>
-  </div>
+ <div class="nt" id="ntRaiz">
+  <aside class="nt-lado card">
+   <input class="pin" id="ntBusca" placeholder="procurar nas notas…">
+   <div id="ntArvore"></div>
+   <button type="button" class="nt-nova" onclick="editarSeccao(null)">＋ nova secção</button>
+  </aside>
+  <section class="nt-folha" id="ntFolha"></section>
+ </div>
 </div>
 
 <div class="view" id="v-PESSOAL">
@@ -2585,9 +2630,9 @@ function rHome(){
  const hs=$("hSoltas");
  if(hs){
   const ids=(D.ideiasSoltas||[]).filter(x=>!x.tratada);
-  hs.innerHTML=ids.length?`<div class="card hcard"><h5><span class="boxgrip" title="arrastar para reorganizar">⠿</span>ideias soltas · ${ids.length}</h5>`+
+  hs.innerHTML=`<div class="card hcard"><h5><span class="boxgrip" title="arrastar para reorganizar">⠿</span>ideias soltas · ${ids.length}<button class="ico" style="width:22px;height:22px;margin-left:auto" title="Nova ideia" onclick="addIdeiaSolta()">＋</button></h5>`+
    ids.map(x=>`<div class="hitem"><button class="hchk" data-istrat2="${x.id}" title="marcar como tratada"></button><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.texto)}</span><button class="ico" style="width:18px;height:18px;font-size:9px;flex-shrink:0" data-isdel2="${x.id}" title="apagar">✕</button></div>`).join("")+
-   `</div>`:"";
+   `</div>`;
   hs.querySelectorAll("[data-istrat2]").forEach(b=>b.addEventListener("click",async()=>{
    const x=D.ideiasSoltas.find(y=>y.id===b.dataset.istrat2);
    if(x){x.tratada=true;await save();rAll();}
@@ -5311,29 +5356,53 @@ function rAnual(){
  // posição: de um dia a outro, numa faixa. deitado, dia = coluna; ao alto, dia = linha
  const pos=(d1,d2,faixa)=>alto?`grid-row:${d1}/${d2+1};grid-column:${faixa}`:`grid-column:${d1}/${d2+1};grid-row:${faixa}`;
  let h="";
- const base=alto?3:4;
+ const base=4;
  for(let i=0;i<12;i++){
   const a=INI_MES[i],z=INI_MES[i+1]-1;
   h+=`<button type="button" class="tl-mes${i===agora?" agora":""}" data-anadd="${i+1}" title="novo objectivo" style="${pos(a,z,1)}">${MESES[i]}<small>+</small><u></u></button>`;
   const seg=Object.entries(carga[i].c).map(([k,v])=>`<i style="${alto?"width":"height"}:${v/max*100}%;background:${cor(k)}"></i>`).join("");
   h+=`<div class="tl-bar" style="${pos(a,z,2)}"><span>${carga[i].tot||""}</span><div>${seg}</div></div>`;
  }
+ // todo o ano: barras de ponta a ponta, nas primeiras faixas
+ const perm=D.metasAnuais.filter(x=>x.mes===0);
+ perm.forEach((x,k)=>{
+  const cs=catsDe(x),fora=anualFiltro&&!cs.includes(anualFiltro);
+  h+=`<div class="tl-b ano hoje${fora?" fora":""}" style="${pos(1,365,base+k)}" data-anedit="${x.id}"><span>${esc(x.titulo)} · todo o ano</span><em>${cs.map(c=>`<i style="background:${cor(c)}"></i>`).join("")}</em></div>`;
+ });
+ // datas importantes: etiqueta antes do eixo e linha no dia certo
+ const linhasFest=[];let ultAlto=0;
+ OPORTUNIDADES.map((o,k)=>({o,k,d:INI_MES[o.mes-1]+o.dia-1})).sort((a,b)=>a.d-b.d).forEach(({o,k,d})=>{
+  const larg=alto?9:Math.ceil((o.nome.length*4.6+10)/Math.max(1,(Math.min(window.innerWidth,1760)-200)/365));
+  const fimD=d>365-larg, a=fimD?Math.max(1,d-larg):d, z=fimD?d:Math.min(365,d+larg);
+  let f=linhasFest.findIndex(u=>a>u);
+  if(alto)f=0; else if(f<0){f=linhasFest.length;linhasFest.push(0);}
+  if(!alto)linhasFest[f]=z;
+  h+=`<div class="tl-fest-l" style="${alto?`grid-row:${d};grid-column:3/-1`:`grid-column:${d};grid-row:${"$"}{L}/-1`}"></div>`;
+  // ao alto, datas coladas descem um pouco para não se sobreporem
+  const la=Math.min(355,Math.max(d,ultAlto+1));if(alto)ultAlto=la+10;
+  h+=`<button type="button" class="tl-fest${fimD&&!alto?" dir":""}" data-fest="${k}" style="${alto?`grid-row:${la}/${Math.min(366,la+11)};grid-column:3`:`grid-column:${a}/${z+1};grid-row:${f+1}`}">${esc(o.nome.replace(/ \(.*\)/,""))}<small>${o.dia}${alto?"/"+o.mes:""}</small></button>`;
+ });
  blocos.forEach(b=>{
+  b.faixa+=perm.length;
+  const agoraB=b.d1<=hj&&hj<=b.d2;
   const fora=anualFiltro&&!b.cats.includes(anualFiltro), sel=b.itens.some(x=>x.id===anualSel);
-  h+=`<div class="tl-b${b.light?" leve":""}${fora?" fora":""}${sel?" sel":""}" style="${pos(b.d1,b.d2,base+b.faixa)}" data-bid="${b.id}" title="${esc(b.titulo)} · ${fmtDia(b.d1)} – ${fmtDia(b.d2)}">
+  h+=`<div class="tl-b${agoraB?" hoje":""}${b.light?" leve":""}${fora?" fora":""}${sel?" sel":""}" style="${pos(b.d1,b.d2,base+b.faixa)}" data-bid="${b.id}" title="${esc(b.titulo)} · ${fmtDia(b.d1)} – ${fmtDia(b.d2)}">
    <s data-pega="ini"></s><span>${esc(b.titulo)}</span><em>${b.cats.map(k=>`<i style="background:${cor(k)}"></i>`).join("")}</em><s data-pega="fim"></s></div>`;
  });
+ const nf=alto?0:Math.max(1,linhasFest.length);
+ if(!alto){
+  h=h.replace(/class="(tl-mes[^"]*|tl-bar)"([^>]*?)grid-row:(\d+)/g,(m,c,x,r)=>`class="${c}"${x}grid-row:${+r+nf}`)
+     .replace(/class="(tl-b [^"]*|tl-b)"([^>]*?)grid-row:(\d+)/g,(m,c,x,r)=>`class="${c}"${x}grid-row:${+r+nf}`)
+     .split("${L}").join(String(nf+2));
+ }
  h+=`<div class="tl-hoje" style="${alto?`grid-row:${hj};grid-column:1/-1`:`grid-column:${hj};grid-row:1/-1`}"></div>`;
- const cols=alto?`44px 26px repeat(${n},minmax(58px,1fr))`:`repeat(365,minmax(0,1fr))`;
- const rows=alto?`repeat(365,2.2px)`:`auto 40px 2px repeat(${n},auto)`;
- const contexto=MESES.map((m,i)=>(aconteceM[i].length||prepararM[i].length)?`<div class="tl-ctx${i===agora?" agora":""}"><b>${m}</b>${aconteceM[i].length?`<span>${esc(aconteceM[i].join(" · "))}</span>`:""}${prepararM[i].length?`<span class="prep">preparar: ${esc(prepararM[i].join(" · "))}</span>`:""}</div>`:"").join("");
- const perm=D.metasAnuais.filter(x=>x.mes===0);
+ const cols=alto?`44px 26px 74px repeat(${n+perm.length},minmax(58px,1fr))`:`repeat(365,minmax(0,1fr))`;
+ const rows=alto?`repeat(365,2.2px)`:`repeat(${nf},auto) auto 40px 2px repeat(${n+perm.length},auto)`;
  const sb=blocos.find(b=>b.itens.some(x=>x.id===anualSel));
  box.innerHTML=`
-  <div class="tl-ano"><b>todo o ano</b>${perm.map(x=>`<button type="button" class="tl-p" style="--c:${cor(catsDe(x)[0])}" data-anedit="${x.id}">${esc(x.titulo)}</button>`).join("")}<button type="button" class="tl-p novo" data-anadd="0">+</button></div>
-  <div class="tl-info">${sb?`<b>${esc(sb.titulo)}</b><span id="tlDatas">${fmtDia(sb.d1)} – ${fmtDia(sb.d2)}</span><button type="button" class="btn" id="tlEditar">editar</button><button type="button" class="btn" id="tlOk">ok</button>`:`<span>hoje: ${fmtDia(hj)} · toca num bloco para o mover ou esticar</span>`}</div>
+  <div class="tl-info">${sb?`<b>${esc(sb.titulo)}</b><span id="tlDatas">${fmtDia(sb.d1)} – ${fmtDia(sb.d2)}</span><button type="button" class="btn" id="tlEditar">editar</button><button type="button" class="btn" id="tlOk">ok</button>`:`<span>hoje: ${fmtDia(hj)} · toca num bloco para o mover ou esticar, ou numa data para ver a nota</span><button type="button" class="btn" data-anadd="0">＋ todo o ano</button>`}</div>
   <div class="tl-scroll card"><div class="tl ${alto?"alto":"deitado"}" style="grid-template-columns:${cols};grid-template-rows:${rows}">${h}</div></div>
-  <div class="tl-ctxs">${contexto}</div>`;
+`;
  const topo=$("anualTopo");if(topo)topo.innerHTML="";
  const leg=$("anualLeg");
  if(leg){
@@ -5342,10 +5411,11 @@ function rAnual(){
  }
  box.querySelectorAll("[data-anadd]").forEach(b=>b.onclick=()=>novaMeta(+b.dataset.anadd));
  box.querySelectorAll("[data-anedit]").forEach(b=>b.onclick=()=>editarMeta(b.dataset.anedit));
+ box.querySelectorAll("[data-fest]").forEach(b=>b.onclick=()=>{const o=OPORTUNIDADES[+b.dataset.fest];box.querySelector(".tl-info").innerHTML=`<b>${esc(o.nome)} · ${fmtDia(INI_MES[o.mes-1]+o.dia-1)}</b><span>preparar a partir de ${fmtDia(INI_MES[o.cMes-1]+o.cDia-1)} · ${esc(o.nota)}</span>`;});
  const editarBloco=b=>{const m=b.itens[0];abrirMeta({id:m.id,ids:b.itens.map(x=>x.id),mes:m.mes,cats:[...b.cats],titulo:m.titulo,light:m.light});};
  if(sb){$("tlEditar").onclick=()=>editarBloco(sb);$("tlOk").onclick=()=>{anualSel=null;rAnual();};}
  const tl=box.querySelector(".tl");
- box.querySelectorAll(".tl-b").forEach(el=>{
+ box.querySelectorAll(".tl-b[data-bid]").forEach(el=>{
   const b=blocos.find(x=>x.id===el.dataset.bid);
   el.onpointerdown=e=>{
    if(!el.classList.contains("sel"))return; // só o bloco escolhido se arrasta, o resto deixa fazer scroll
@@ -5358,7 +5428,7 @@ function rAnual(){
     if(modo==="ini")d1=Math.max(1,Math.min(b.d2-6,b.d1+dd)),d2=b.d2;
     else if(modo==="fim")d2=Math.min(365,Math.max(b.d1+6,b.d2+dd)),d1=b.d1;
     else{dd=Math.max(1-b.d1,Math.min(365-b.d2,dd));d1=b.d1+dd;d2=b.d2+dd;}
-    el.style.cssText=pos(d1,d2,base+b.faixa);
+    el.style.cssText=pos(d1,d2,base+b.faixa+nf);
     $("tlDatas").textContent=fmtDia(d1)+" – "+fmtDia(d2);
    };
    const fim=ev=>{
@@ -6200,32 +6270,7 @@ function cadernos(){
 const chavesCad=()=>cadernos().map(c=>c.chave);
 const nomeCad=ch=>(cadernos().find(c=>c.chave===ch)||{}).nome||ch.replace(/^notas_?/,"");
 function acharNota(id){for(const ch of chavesCad()){const n=(D[ch]||[]).find(x=>x.id===id);if(n)return {ch,n};}return null;}
-function rCadernos(){
- const g=$("cadGrid");if(!g)return;
- g.innerHTML=cadernos().map(c=>`<div class="cadcol">
-   <div class="cadh" draggable="true" data-cadmove="${c.chave}" title="arrastar para mudar a ordem"><span>⠿ ${esc(c.nome)}</span><span class="cadacts"><button class="ico cadedit" title="Editar secção" data-cadedit="${c.chave}">✎</button><button class="ico" style="width:22px;height:22px;font-size:12px" title="Nova nota" data-cadadd="${c.chave}">+</button></span></div>
-   <div class="cadlista" id="cad_${c.chave}"></div>
-  </div>`).join("");
- g.querySelectorAll("[data-cadedit]").forEach(b=>b.onclick=()=>editarSeccao(b.dataset.cadedit));
- // arrastar o cabeçalho de uma secção para outra posição
- let cadDrag=null;
- g.querySelectorAll("[data-cadmove]").forEach(h=>{
-  h.ondragstart=e=>{cadDrag=h.dataset.cadmove;arrasto=null;e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",cadDrag);}catch(x){}h.closest(".cadcol").classList.add("dragging");};
-  h.ondragend=()=>{cadDrag=null;g.querySelectorAll(".cadcol").forEach(c=>c.classList.remove("dragging","cadover"));};
-  const col=h.closest(".cadcol");
-  col.addEventListener("dragover",e=>{if(!cadDrag||cadDrag===h.dataset.cadmove)return;e.preventDefault();col.classList.add("cadover");});
-  col.addEventListener("dragleave",e=>{if(!col.contains(e.relatedTarget))col.classList.remove("cadover");});
-  col.addEventListener("drop",async e=>{
-   if(!cadDrag)return;e.preventDefault();e.stopPropagation();
-   const L=cadernos();const de=L.findIndex(c=>c.chave===cadDrag),para=L.findIndex(c=>c.chave===h.dataset.cadmove);
-   cadDrag=null;if(de<0||para<0||de===para)return;
-   const [c]=L.splice(de,1);L.splice(para,0,c);
-   await save();rCadernos();setSt("ordem das secções actualizada");
-  });
- });
- g.querySelectorAll("[data-cadadd]").forEach(b=>b.onclick=()=>addNota(b.dataset.cadadd));
- chavesCad().forEach(rCaderno);
-}
+function rCadernos(){rNotas();}
 // criar (chave=null), renomear, mudar de posição ou apagar uma secção
 async function editarSeccao(chave){
  const L=cadernos();
@@ -6263,26 +6308,115 @@ async function editarSeccao(chave){
  await save();rCadernos();setSt("secção actualizada");
 }
 function goNotasRima(){
- document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("on"));
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("on",x.id==="navNotas"));
  cat=null;document.body.dataset.theme="HOJE";
  document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));
  $("v-NOTASRIMA").classList.add("on");
- rCadernos();rIdeiasSoltas();
- const nb=$("nqBusca");
- if(nb&&!nb.dataset.lig){nb.dataset.lig="1";nb.addEventListener("input",rBuscaNotas);}
+ $("ntRaiz").classList.remove("aberta");
+ rNotas();
 }
 const goNotasRicardo=goNotasRima;
-function rCaderno(chave){
- const L=D[chave]||(D[chave]=[]);
- const lst=$("cad_"+chave);
- if(!lst)return;
- lst.dataset.zcad=chave;
- lst.classList.add("dropzona");
- lst.innerHTML=L.map(n=>`<div role="button" tabindex="0" class="cadbtn notadrag" draggable="true" data-nk="${chave}|${n.id}" data-nid="${n.id}" data-nch="${chave}">${esc(n.titulo)}</div>`).join("")||`<div class="hsub" style="padding:4px 2px">sem notas</div>`;
- lst.querySelectorAll("[data-nk]").forEach(b=>{
-  b.onclick=()=>{const [c,id]=b.dataset.nk.split("|");abrirNota(c,id);};
+function rCaderno(){ntArvore();}
+/* ============ notas: secções à esquerda, folha à direita ============ */
+let ntSel=null,ntTimer=null,ntFechadas={};
+try{ntSel=JSON.parse(localStorage.getItem("station:nota"));ntFechadas=JSON.parse(localStorage.getItem("station:notasFechadas"))||{};}catch(e){}
+const ntLembrar=()=>{try{localStorage.setItem("station:nota",JSON.stringify(ntSel));localStorage.setItem("station:notasFechadas",JSON.stringify(ntFechadas));}catch(e){}};
+const ntNota=()=>ntSel&&(D[ntSel.ch]||[]).find(x=>x.id===ntSel.id);
+function rNotas(){
+ if(!$("ntArvore")||!D)return;
+ if(!ntNota()){const c=cadernos().find(c=>(D[c.chave]||[]).length);ntSel=c?{ch:c.chave,id:D[c.chave][0].id}:null;}
+ ntArvore();
+ if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#ntFolha")))ntFolha();
+ const b=$("ntBusca");
+ if(!b.dataset.lig){b.dataset.lig="1";b.addEventListener("input",ntArvore);}
+}
+function ntArvore(){
+ const box=$("ntArvore");if(!box||!D)return;
+ const q=($("ntBusca").value||"").trim().toLowerCase();
+ box.innerHTML=cadernos().map(c=>{
+  let L=D[c.chave]||[];
+  if(q)L=L.filter(n=>(n.titulo+" "+(n.corpo||"")).toLowerCase().includes(q));
+  if(q&&!L.length)return "";
+  const aberta=q||!ntFechadas[c.chave];
+  return `<div class="nt-sec">
+   <div class="nt-sech"><button type="button" class="nt-secn" data-ntsec="${c.chave}"><i>${aberta?"▾":"▸"}</i>${esc(c.nome)}<small>${L.length}</small></button>
+    <button type="button" class="nt-mini" data-ntadd="${c.chave}" title="Nova nota">＋</button><button type="button" class="nt-mini" data-ntedit="${c.chave}" title="Editar secção">✎</button></div>
+   <div class="nt-lista dropzona" data-zcad="${c.chave}"${aberta?"":" hidden"}>${L.map(n=>`<div role="button" tabindex="0" class="nt-item notadrag${ntSel&&ntSel.id===n.id?" on":""}" draggable="true" data-nid="${n.id}" data-nch="${c.chave}">${esc(n.titulo)}</div>`).join("")}</div>
+  </div>`;
+ }).join("")||`<div class="hsub">nada encontrado</div>`;
+ box.querySelectorAll("[data-ntsec]").forEach(b=>b.onclick=()=>{ntFechadas[b.dataset.ntsec]=!ntFechadas[b.dataset.ntsec];ntLembrar();ntArvore();});
+ box.querySelectorAll("[data-ntadd]").forEach(b=>b.onclick=()=>ntNova(b.dataset.ntadd));
+ box.querySelectorAll("[data-ntedit]").forEach(b=>b.onclick=()=>editarSeccao(b.dataset.ntedit));
+ box.querySelectorAll(".nt-item").forEach(b=>b.onclick=async()=>{
+  await ntGravar();ntSel={ch:b.dataset.nch,id:b.dataset.nid};ntLembrar();$("ntRaiz").classList.add("aberta");ntArvore();ntFolha();
+  if(window.innerWidth<800)window.scrollTo(0,$("ntRaiz").offsetTop-10);
  });
  bindArrastoNotas();
+}
+async function ntNova(ch){
+ await ntGravar();
+ const n={id:"n"+Date.now(),titulo:"Sem título",corpo:"",html:""};
+ (D[ch]=D[ch]||[]).unshift(n);ntSel={ch,id:n.id};ntFechadas[ch]=false;ntLembrar();await save();
+ $("ntRaiz").classList.add("aberta");ntArvore();ntFolha();
+ const t=$("ntTit");t.focus();document.getSelection().selectAllChildren(t);
+}
+async function ntGravar(){
+ clearTimeout(ntTimer);
+ const b=$("ntCorpo"),n=ntNota();
+ if(!b||!n||b.dataset.id!==n.id||!b.dataset.sujo)return;
+ delete b.dataset.sujo;
+ const t=$("ntTit").textContent.trim();
+ if(t)n.titulo=t;
+ b.querySelectorAll('input[type="checkbox"]').forEach(c=>c.toggleAttribute("checked",c.checked));
+ n.html=b.innerHTML;n.corpo=b.innerText;n.mod=hoje();
+ await save();
+ const s=$("ntEstado");if(s)s.textContent="guardado";
+ const it=document.querySelector(`.nt-item[data-nid="${n.id}"]`);if(it)it.textContent=n.titulo;
+}
+function ntFolha(){
+ const f=$("ntFolha"),n=ntNota();
+ if(!n){f.innerHTML=`<div class="nt-papel card"><div class="hsub">sem notas · cria uma com o ＋ de uma secção</div></div>`;return;}
+ const bt=(c,a,t,h)=>`<button type="button" data-c="${c}" data-a="${a||""}" title="${t}">${h}</button>`;
+ f.innerHTML=`
+  <div class="nt-barra card">
+   ${bt("voltar","","Voltar à lista","‹ lista")}
+   ${bt("formatBlock","h2","Título","Título")}${bt("formatBlock","h3","Subtítulo","Subtítulo")}${bt("formatBlock","div","Texto normal","Texto")}${bt("formatBlock","blockquote","Destaque","❝")}<span></span>
+   ${bt("bold","","Negrito","<b>B</b>")}${bt("italic","","Itálico","<i>I</i>")}${bt("underline","","Sublinhado","<u>U</u>")}${bt("marca","","Marcador","<mark>ab</mark>")}<span></span>
+   ${bt("insertUnorderedList","","Lista","•")}${bt("insertOrderedList","","Lista numerada","1.")}${bt("check","","Caixa de verificação","☐")}${bt("insertHorizontalRule","","Linha separadora","—")}${bt("removeFormat","","Limpar formatação","⌫")}<span></span>
+   ${bt("imprimir","","Imprimir ou guardar em PDF","PDF")}${bt("apagar","","Apagar nota","✕")}
+  </div>
+  <div class="nt-papel card">
+   <div class="nt-meta"><select id="ntMover" title="Secção">${cadernos().map(c=>`<option value="${c.chave}"${c.chave===ntSel.ch?" selected":""}>${esc(c.nome)}</option>`).join("")}</select><span id="ntEstado">${n.mod?"editado a "+fmtDataCurta(n.mod):""}</span></div>
+   <h1 id="ntTit" contenteditable spellcheck="false">${esc(n.titulo)}</h1>
+   <div id="ntCorpo" contenteditable data-id="${n.id}">${n.html||esc(n.corpo||"")}</div>
+  </div>`;
+ const corpo=$("ntCorpo"),tit=$("ntTit");
+ const sujo=()=>{corpo.dataset.sujo="1";$("ntEstado").textContent="a escrever…";clearTimeout(ntTimer);ntTimer=setTimeout(ntGravar,900);};
+ corpo.addEventListener("input",sujo);tit.addEventListener("input",sujo);
+ corpo.addEventListener("change",sujo);corpo.addEventListener("blur",ntGravar);tit.addEventListener("blur",ntGravar);
+ tit.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();corpo.focus();}});
+ corpo.addEventListener("paste",e=>{e.preventDefault();document.execCommand("insertText",false,e.clipboardData.getData("text/plain"));});
+ $("ntMover").onchange=async e=>{
+  corpo.dataset.sujo="1";await ntGravar();
+  const para=e.target.value,x=ntNota();
+  D[ntSel.ch]=D[ntSel.ch].filter(i=>i.id!==x.id);(D[para]=D[para]||[]).unshift(x);
+  (D.projectos||[]).forEach(p=>(p.atalhos||[]).forEach(t=>{if(t.id===x.id)t.ch=para;}));
+  ntSel={ch:para,id:x.id};ntLembrar();await save();ntArvore();
+ };
+ f.querySelectorAll(".nt-barra button").forEach(b=>{
+  b.onmousedown=e=>e.preventDefault();
+  b.onclick=async()=>{
+   const c=b.dataset.c,a=b.dataset.a;
+   if(c==="voltar"){await ntGravar();$("ntRaiz").classList.remove("aberta");return;}
+   if(c==="imprimir"){await ntGravar();document.body.classList.add("nt-print");window.print();setTimeout(()=>document.body.classList.remove("nt-print"),500);return;}
+   if(c==="apagar"){const x=ntNota();confirmar("Apagar nota?",x.titulo,async()=>{clearTimeout(ntTimer);D[ntSel.ch]=D[ntSel.ch].filter(i=>i.id!==x.id);ntSel=null;await save();$("ntRaiz").classList.remove("aberta");rNotas();});return;}
+   if(!corpo.contains(document.getSelection().anchorNode))corpo.focus();
+   if(c==="check")document.execCommand("insertHTML",false,'<div class="ck"><input type="checkbox"><span>&nbsp;</span></div>');
+   else if(c==="marca"){document.execCommand("styleWithCSS",false,true);document.execCommand("backColor",false,"#FFE58A");document.execCommand("styleWithCSS",false,false);}
+   else document.execCommand(c,false,a||null);
+   sujo();
+  };
+ });
 }
 let notaCtx=null;
 function fecharNota(){
@@ -6538,7 +6672,7 @@ async function addIdeiaSolta(){
  if(!r||!r.t||!r.t.trim())return;
  D.ideiasSoltas=D.ideiasSoltas||[];
  D.ideiasSoltas.unshift({id:"is"+Date.now(),texto:r.t.trim(),origem:"manual",data:hoje(),tratada:false});
- await save();rIdeiasSoltas();
+ await save();rIdeiasSoltas();rAll();
 }
 function addNotaRicardo(){addNota("notasRicardo");}
 const EXTRAS_SUGESTOES=[
@@ -6877,6 +7011,9 @@ body.look-argila.dark .card,body.look-argila.dark .nav button,body.look-argila.d
  const g=ler();
  if(g){el.classList.add("on");window.emFoco=true;const w=setInterval(()=>{if(D&&D.tarefas){clearInterval(w);setTimeout(()=>{F=g;correr();},800);}},300);}
 })();
+</script>
+<script>
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#navNotas")){e.stopPropagation();goNotasRima();}},true);
 </script>
 </body>
 </html>
