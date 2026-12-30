@@ -1307,7 +1307,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 10:18</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 10:23</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -3952,6 +3952,20 @@ function migrarRedes(){
  Object.values(D.rotinaSemanal||{}).forEach(l=>(l||[]).forEach(it=>{if(it.area==="INTERNO"&&/^INTERNO/.test(it.t||""))it.t=it.t.replace(/^INTERNO/,"RIMA");}));
  D._migRedes1=true;return true;
 }
+// uma vez, a partir de 4/1/2027: 10:10-11:45 trabalho criativo/interno, resto do dia clientes (4h)
+function migrarHorario2027(){
+ if(!D||!D.rotinaSemanal||D._migHor2027||hoje()<"2027-01-04")return false;
+ const manha={1:"GESTAO",2:"INTERNO",3:"REC",4:"INTERNO",5:"REC"};
+ for(let dia=1;dia<=5;dia++){
+  (D.rotinaSemanal[dia]||[]).forEach(it=>{
+   if(it.q==="10:10"){it.area=manha[dia];it.t=AREAS_ROT[it.area].n;it.n="até 11:45";}
+   else if(it.q==="11:50"){it.area="CLIENTES";it.t=AREAS_ROT.CLIENTES.n;it.n="até ao almoço";}
+   else if(it.q==="13:35"){it.area="CLIENTES";it.t=AREAS_ROT.CLIENTES.n+" (cont.)";}
+   else if(it.q==="15:20"){it.area="CLIENTES";it.t=AREAS_ROT.CLIENTES.n+" (cont.)";}
+  });
+ }
+ D._migHor2027=true;return true;
+}
 const CHECKS_PRONTAS=[
  {k:"pronto",n:"conteúdo pronto"},
  {k:"aprovado",n:"aprovado"},
@@ -6511,6 +6525,7 @@ async function boot(){
  try{if(migrarRotinaSemanal())await save();}catch(e){}
  try{if(await migrarDocsProjectos())await save();}catch(e){console.error(e);}
  try{if(migrarRedes())await save();}catch(e){console.error(e);}
+ try{if(migrarHorario2027())await save();}catch(e){console.error(e);}
  rAll();aCada(15000,tick);
 }
 // A entrada passa a validar a chave real contra o Worker, não no browser.
