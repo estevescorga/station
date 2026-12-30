@@ -819,6 +819,8 @@ body.paused #pauseTint{opacity:1;}
 [hidden]{display:none !important;}
 .wkrow{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;}
 .wcell{background:var(--bg);border-radius:12px;padding:9px 10px;min-height:calc((100vh - 300px)/4);font-size:11px;box-shadow:inset 2px 2px 6px var(--sh-d),inset -2px -2px 6px var(--sh-l);transition:box-shadow .15s;}
+.bfer{font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:none;color:inherit;border-radius:8px;padding:4px 7px;margin-left:auto;margin-right:4px;cursor:pointer;opacity:.55}
+.bfer.on{opacity:1;color:var(--acc);border-color:var(--acc)}
 .wcell.folga{background:color-mix(in srgb, var(--acc) 6%, var(--bg));}
 .wcell.today{box-shadow:inset 0 0 0 2px var(--acc), inset 2px 2px 6px var(--sh-d),inset -2px -2px 6px var(--sh-l);}
 .wcell.dragover{box-shadow:inset 0 0 0 2px var(--acc2);}
@@ -1307,7 +1309,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 10:23</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 10:31</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -2056,8 +2058,8 @@ function tick(){
  $("cD").textContent=n.toLocaleDateString("pt-PT",{weekday:"long",day:"numeric",month:"long"});
  $("cH").textContent=n.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
  // em folga não há blocos: sem rotina do dia, a barra fica em "dia livre"
- const folga=!(rot&&rot.itens)&&isFolga();
- const its=(rot&&rot.itens)||(folga?[]:rotinaDia(hoje())), nm=n.getHours()*60+n.getMinutes();
+ const folga=emFerias(hoje())||(!(rot&&rot.itens)&&isFolga());
+ const its=(!folga&&rot&&rot.itens)||(folga?[]:rotinaDia(hoje())), nm=n.getHours()*60+n.getMinutes();
  const s=[...its].sort((a,b)=>(min(a.q)??9999)-(min(b.q)??9999));
  let c=null,cFim=null;
  for(let i=0;i<s.length;i++){const m=min(s[i].q),nx=i<s.length-1?min(s[i+1].q):1440;if(m!==null&&nm>=m&&nm<nx){c=s[i];cFim=nx;break;}}
@@ -2174,7 +2176,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("rotOvl").classLi
 let rotPassOpen=false;
 function rHoje(){
  const el=$("rotList");el.innerHTML="";
- const its=rot?rot.itens:null;
+ const its=rot&&!emFerias(hoje())?rot.itens:null;
  let lista,base=false;
  if(its)lista=its;
  else if(isFolga()){
@@ -2832,6 +2834,7 @@ const RE_TRAB=/^(Bloco de trabalho|Bloco comercial|Voltar ao estúdio)/i;
 function ehTrabalho(it){return !!(it&&(it.area||RE_TRAB.test(it.t||"")));}
 function dowISO(iso){const d=new Date(iso+"T12:00");return ((d.getDay()+6)%7)+1;} // 1=seg … 7=dom
 function rotinaDia(iso){
+ if(emFerias(iso||hoje()))return [];
  const R=D&&D.rotinaSemanal;
  if(R){const l=R[String(dowISO(iso||hoje()))];if(Array.isArray(l))return l;}
  return (D&&D.rotinaBase)||[];
@@ -5265,7 +5268,7 @@ function rSemana(){
    const cell=document.createElement("div");
    cell.className="wcell"+(iso===hoje()?" today":"")+(folga?" folga":"");
    cell.dataset.day=iso;
-   cell.innerHTML=`<div class="wch"><span class="wcn">${nmDia} ${d.getDate()}</span>${d.getDate()===1||i===0&&w===0?`<span class="wcm">${d.toLocaleDateString("pt-PT",{month:"short"})}</span>`:""}</div>`+
+   cell.innerHTML=`<div class="wch"><span class="wcn">${nmDia} ${d.getDate()}</span>${d.getDate()===1||i===0&&w===0?`<span class="wcm">${d.toLocaleDateString("pt-PT",{month:"short"})}</span>`:""}${btnFerias(iso)}</div>`+
     anivs.map(a=>`<div class="wev">🎂 ${esc(a.nome)}</div>`).join("")+
     evs.map(e=>`<div class="wev">${evmark()} ${e.h?`<b>${esc(e.h)}</b> `:""}${esc(e.t||"")}${e.quem?` <span class="wm">${esc(e.quem)}</span>`:""}</div>`).join("")+
     prs.map(x=>`<div class="wt wpr" data-prag="${x.id}" title="${esc(x.conta)}">${prmark()}<span>${esc(x.titulo)}</span></div>`).join("")+
@@ -5284,13 +5287,29 @@ function rSemana(){
 let semOff=0,semObjAberto=false;
 let ROT_PX=0.75; // pixels por minuto nos blocos de trabalho (ajusta-se à altura do ecrã)
 // 4 dias úteis: hoje (ou o próximo dia útil) e os 3 seguintes; semOff anda de 4 em 4 dias úteis
+const emFerias=iso=>((D&&D.folgas)||[]).includes(iso);
+function btnFerias(iso){
+ const wd=new Date(iso+"T12:00").getDay();
+ if(wd===0||wd===6||FERIADOS.has(iso))return "";
+ const on=emFerias(iso);
+ return `<button type="button" class="bfer${on?" on":""}" data-ferias="${iso}" title="${on?"Tirar férias":"Marcar como férias"}">${on?"férias ✓":"férias"}</button>`;
+}
+document.addEventListener("click",async e=>{
+ const b=e.target.closest&&e.target.closest("[data-ferias]");if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ const iso=b.dataset.ferias;
+ D.folgas=D.folgas||[];
+ D.folgas=emFerias(iso)?D.folgas.filter(x=>x!==iso):[...D.folgas,iso].sort();
+ await save();rAgendaVista();rHoje();tick();
+},true);
 function diasUteis(off){
  const d=new Date();d.setHours(12,0,0,0);
- while(isFolga(d))d.setDate(d.getDate()+1);
+ const salta=x=>isFolga(x)&&!emFerias(isoLocal(x));
+ while(salta(d))d.setDate(d.getDate()+1);
  let passo=off*4;
- while(passo!==0){d.setDate(d.getDate()+(passo>0?1:-1));if(!isFolga(d))passo+=passo>0?-1:1;}
+ while(passo!==0){d.setDate(d.getDate()+(passo>0?1:-1));if(!salta(d))passo+=passo>0?-1:1;}
  const out=[new Date(d)];
- while(out.length<4){d.setDate(d.getDate()+1);if(!isFolga(d))out.push(new Date(d));}
+ while(out.length<4){d.setDate(d.getDate()+1);if(!salta(d))out.push(new Date(d));}
  return out;
 }
 // coluna da rotina de um dia (agenda semanal e caixa "hoje" da Home)
@@ -5520,7 +5539,7 @@ function rSemanal(){
  w.innerHTML=`<div class="semdias">${dias.map(d=>{
     const iso=isoLocal(d),folga=isFolga(d);
     return `<div class="sdia${iso===hj?" today":""}${folga?" folga":""}">
-     <div class="sdh"><span>${nomes[d.getDay()]} ${d.getDate()}</span><button class="ico sadd" data-rotadd="${dowISO(iso)}" title="Novo bloco na rotina de ${nomes[d.getDay()]}">+</button></div>
+     <div class="sdh"><span>${nomes[d.getDay()]} ${d.getDate()}</span>${btnFerias(iso)}<button class="ico sadd" data-rotadd="${dowISO(iso)}" title="Novo bloco na rotina de ${nomes[d.getDay()]}">+</button></div>
      <div class="sdcols">${colRotina(d)||"<div></div>"}<div class="stask wcell" data-day="${iso}">${colTarefas(d)}${objsMes(d.getMonth()+1)}</div></div>
     </div>`;}).join("")}</div>`;
  w.querySelectorAll("[data-semobj]").forEach(h=>h.onclick=()=>{semObjAberto=!semObjAberto;rSemanal();});
