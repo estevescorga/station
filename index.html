@@ -846,6 +846,10 @@ body.paused #pauseTint{opacity:1;}
 .tl.alto .tl-b span{-webkit-line-clamp:4}
 .tl-b.leve{background:var(--bg);border:1px dashed var(--line)}
 .tl-b.fora{opacity:.18}
+.tl.deitado .tl-b.curto:not(.sel){margin:0;min-width:5px;overflow:visible}
+.tl.deitado .tl-b.curto:not(.sel) span{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);display:block;white-space:nowrap;overflow:visible}
+.tl.deitado .tl-b.curto.antes:not(.sel) span{left:auto;right:calc(100% + 8px)}
+#metaDatas input{margin-top:4px;text-transform:none}
 .tl.deitado .tl-b{min-height:26px;align-items:center}
 .tl-faixa{z-index:0;pointer-events:none;align-self:stretch;justify-self:stretch;border-left:1px solid color-mix(in srgb,var(--txt) 9%,transparent)}
 .tl.alto .tl-faixa{border-left:none;border-top:1px solid color-mix(in srgb,var(--txt) 9%,transparent)}
@@ -1412,6 +1416,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
   <div class="mhead"><h3 id="metaTit"></h3><button class="ico" style="width:30px;height:30px;font-size:13px" onclick="fecharMeta()" title="Fechar">✕</button></div>
   <label class="trkfl" style="display:block;margin-bottom:6px">objectivo</label>
   <input class="pin" id="metaInput" placeholder="o que queres alcançar…" style="width:100%;margin-bottom:16px"/>
+  <div id="metaDatas" style="gap:10px;margin-bottom:16px;flex-wrap:wrap;display:none">
+   <label class="trkfl">começa<br><input type="date" class="pin" id="metaD1" min="2027-01-01" max="2027-12-31"></label>
+   <label class="trkfl">acaba<br><input type="date" class="pin" id="metaD2" min="2027-01-01" max="2027-12-31"></label>
+  </div>
   <label class="trkfl" style="display:block;margin-bottom:8px">importância</label>
   <div id="metaNivel" class="nvs" style="margin-bottom:16px"></div>
   <button class="btn" id="metaLight" style="margin-bottom:20px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5c0 7-6 12-13 12H4c0-7 5-12 12-12 2 0 4 0 4 0Z"/></svg>light task</button>
@@ -1425,7 +1433,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 18:47</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 19:17</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -5255,6 +5263,15 @@ function abrirMeta(ctx){
  $("metaTit").textContent=ctx.id?(ctx.ids?"Editar objectivo":"Editar objectivo · "+MESN[ctx.mes]):"Novo objectivo · "+MESN[ctx.mes];
  $("metaInput").value=ctx.titulo||"";
  rMetaCats();
+ const comDatas=!!(ctx.bloco||ctx.ids);
+ $("metaDatas").style.display=comDatas?"flex":"none";
+ if(comDatas){
+  if(ctx.bloco)$("metaTit").textContent="Novo bloco";
+  else $("metaTit").textContent="Editar objectivo";
+  const h=hoje().startsWith("2027")?hoje():"2027-01-01";
+  $("metaD1").value=ctx.d1?isoDia(ctx.d1):h;$("metaD2").value=ctx.d2?isoDia(ctx.d2):h;
+  $("metaD1").onchange=()=>{if($("metaD2").value<$("metaD1").value)$("metaD2").value=$("metaD1").value;};
+ }
  metaCtx.nivel=((D.metasAnuais||[]).find(x=>x.id===ctx.id)||{}).nivel||ctx.nivel||"";
  rMetaNivel();
  const lb=$("metaLight");
@@ -5270,6 +5287,15 @@ function abrirMeta(ctx){
   const t=$("metaInput").value.trim();
   if(!t){setSt("escreve o objectivo");return;}
   D.metasAnuais=D.metasAnuais||[];
+  if(comDatas){
+   const dia=v=>/^2027-\d\d-\d\d$/.test(v)?INI_MES[+v.slice(5,7)-1]+(+v.slice(8,10))-1:0;
+   const d1=dia($("metaD1").value),d2=dia($("metaD2").value);
+   if(!d1||!d2||d2<d1){setSt("escolhe datas de 2027, com o fim depois do início");return;}
+   let itens=D.metasAnuais.filter(x=>(metaCtx.ids||[]).includes(x.id));
+   if(!itens.length){itens=[{id:"ma"+Date.now()+Math.random().toString(36).slice(2,6),mes:mesDeDia(d1),cats:[],criado:hoje()}];D.metasAnuais.push(itens[0]);}
+   itens.forEach(m=>{m.titulo=t;m.light=!!metaCtx.light;m.nivel=metaCtx.nivel||"";});
+   fecharMeta();await datarBloco({itens},d1,d2);return;
+  }
   if(metaCtx.id){
    const ids=metaCtx.ids||[metaCtx.id];
    D.metasAnuais.filter(x=>ids.includes(x.id)).forEach(m=>{m.titulo=t;m.cats=[...(metaCtx.cats||[])];delete m.cat;m.light=!!metaCtx.light;m.nivel=metaCtx.nivel||"";});
@@ -5350,6 +5376,7 @@ ALTO.addEventListener("change",()=>{if(agModo==="anual"&&D)rAnual();});
 const INI_MES=[1,32,60,91,121,152,182,213,244,274,305,335,366];
 const mesDeDia=d=>INI_MES.findIndex(x=>x>d); // 1..12
 const diaHoje=()=>{const n=new Date();return Math.min(INI_MES[n.getMonth()+1]-1,INI_MES[n.getMonth()]+n.getDate()-1);};
+const isoDia=d=>{const x=new Date(2027,0,d);return "2027-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
 const fmtDia=d=>new Date(2027,0,d).toLocaleDateString("pt-PT",{day:"numeric",month:"short"});
 let anualSel=null;
 function blocosAnuais(){
@@ -5367,15 +5394,20 @@ function blocosAnuais(){
  });
  out.forEach(b=>{
   b.cats=[...new Set(b.itens.flatMap(catsDe))];b.light=b.itens.every(x=>x.light);
-  b.d1=b.itens[0].d1||INI_MES[b.ini-1];
-  b.d2=b.itens.map(x=>x.d2).filter(Boolean).pop()||INI_MES[b.fim]-1;
+  b.d1=Math.min(...b.itens.map(x=>x.d1||INI_MES[x.mes-1]));
+  b.d2=Math.max(...b.itens.map(x=>x.d2||INI_MES[x.mes]-1));
   b.id=b.itens[0].id;
   b.nivel=(b.itens.find(x=>x.nivel)||{}).nivel||"";
  });
  out.sort((a,b)=>a.d1-b.d1||b.d2-a.d2);
- const faixas=[];
+ const faixas=[],alto=ALTO.matches,pxDia=(Math.min(window.innerWidth,1760)-200)/365;
  out.forEach(b=>{
-  let f=faixas.findIndex(o=>o.every(x=>b.d2<x.d1||b.d1>x.d2));
+  const min=alto?12:Math.ceil((b.titulo.length*6+20)/pxDia);
+  b.curto=!alto&&b.d2-b.d1<20&&b.d2-b.d1+1<min;
+  b.antes=b.curto&&b.d1+min>365;
+  b.v1=b.antes?b.d1-min:b.d1;
+  b.v2=b.antes?b.d2:alto||b.curto?Math.min(365,Math.max(b.d2,b.d1+min-1+(b.curto?b.d2-b.d1:0))):b.d2;
+  let f=faixas.findIndex(o=>o.every(x=>b.v2<x.v1||b.v1>x.v2));
   if(f<0){f=faixas.length;faixas.push([]);}
   faixas[f].push(b);b.faixa=f;
  });
@@ -5385,7 +5417,7 @@ function blocosAnuais(){
 async function datarBloco(b,d1,d2){
  const m1=mesDeDia(d1),m2=mesDeDia(d2),modelo=b.itens[0],novos=[];
  for(let m=m1;m<=m2;m++){
-  const x=b.itens.find(i=>i.mes===m)||{...modelo,cats:[...catsDe(modelo)],id:"ma"+Date.now()+"_"+m};
+  const x=b.itens.find(i=>i.mes===m)||{...modelo,cats:[...catsDe(modelo)],id:"ma"+Date.now()+"_"+m+Math.random().toString(36).slice(2,5)};
   x.mes=m;x.d1=d1;x.d2=d2;novos.push(x);
  }
  D.metasAnuais=D.metasAnuais.filter(x=>!b.itens.includes(x)).concat(novos);
@@ -5443,7 +5475,7 @@ function rAnual(){
   b.faixa+=perm.length;
   const agoraB=b.d1<=hj&&hj<=b.d2;
   const fora=anualFiltro&&!b.cats.includes(anualFiltro), sel=b.itens.some(x=>x.id===anualSel);
-  h+=`<div class="tl-b${agoraB?" hoje":""}${b.light?" leve":""}${fora?" fora":""}${sel?" sel":""}" style="${pos(b.d1,b.d2,base+b.faixa)}" data-bid="${b.id}" data-nv="${b.nivel}" aria-label="${esc(b.titulo)} · ${fmtDia(b.d1)} – ${fmtDia(b.d2)}">
+  h+=`<div class="tl-b${b.curto?" curto":""}${b.antes?" antes":""}${agoraB?" hoje":""}${b.light?" leve":""}${fora?" fora":""}${sel?" sel":""}" style="${pos(b.d1,alto?b.v2:b.d2,base+b.faixa)}" data-bid="${b.id}" data-nv="${b.nivel}" aria-label="${esc(b.titulo)} · ${fmtDia(b.d1)} – ${fmtDia(b.d2)}">
    <s data-pega="ini"></s><span>${esc(b.titulo)}</span><s data-pega="fim"></s></div>`;
  });
  const nf=alto?0:Math.max(1,linhasFest.length);
@@ -5457,14 +5489,15 @@ function rAnual(){
  const rows=alto?`repeat(365,2.2px)`:`repeat(${nf},auto) auto 12px repeat(${n+perm.length},auto)`;
  const sb=blocos.find(b=>b.itens.some(x=>x.id===anualSel));
  box.innerHTML=`
-  <div class="tl-info">${sb?`<b>${esc(sb.titulo)}</b><span id="tlDatas">${fmtDia(sb.d1)} – ${fmtDia(sb.d2)}</span><span class="nvs">${nivelBotoes(sb.nivel)}</span><button type="button" class="btn" id="tlEditar">editar</button><button type="button" class="btn" id="tlOk">ok</button>`:`<span>hoje: ${fmtDia(hj)} · toca num bloco para o mover ou esticar, ou numa data para ver a nota</span><button type="button" class="btn" data-anadd="0">＋ todo o ano</button>`}</div>
+  <div class="tl-info">${sb?`<b>${esc(sb.titulo)}</b><span id="tlDatas">${fmtDia(sb.d1)} – ${fmtDia(sb.d2)}</span><span class="nvs">${nivelBotoes(sb.nivel)}</span><button type="button" class="btn" id="tlEditar">editar</button><button type="button" class="btn" id="tlOk">ok</button>`:`<span>hoje: ${fmtDia(hj)} · toca num bloco para o mover ou esticar, ou numa data para ver a nota</span><button type="button" class="btn" data-blnovo>＋ novo bloco</button><button type="button" class="btn" data-anadd="0">＋ todo o ano</button>`}</div>
   <div class="tl-scroll card"><div class="tl ${alto?"alto":"deitado"}" style="grid-template-columns:${cols};grid-template-rows:${rows}">${h}</div></div>
 `;
  const topo=$("anualTopo");if(topo)topo.innerHTML="";
+ box.querySelectorAll("[data-blnovo]").forEach(b=>b.onclick=()=>abrirMeta({mes:1,bloco:true,cats:[]}));
  box.querySelectorAll("[data-anadd]").forEach(b=>b.onclick=()=>novaMeta(+b.dataset.anadd));
  box.querySelectorAll("[data-anedit]").forEach(b=>b.onclick=()=>editarMeta(b.dataset.anedit));
  box.querySelectorAll("[data-fest]").forEach(b=>b.onclick=()=>{const o=OPORTUNIDADES[+b.dataset.fest];box.querySelector(".tl-info").innerHTML=`<b>${esc(o.nome)} · ${fmtDia(INI_MES[o.mes-1]+o.dia-1)}</b><span>preparar a partir de ${fmtDia(INI_MES[o.cMes-1]+o.cDia-1)} · ${esc(o.nota)}</span>`;});
- const editarBloco=b=>{const m=b.itens[0];abrirMeta({id:m.id,ids:b.itens.map(x=>x.id),mes:m.mes,cats:[...b.cats],titulo:m.titulo,light:m.light});};
+ const editarBloco=b=>{const m=b.itens[0];abrirMeta({id:m.id,d1:b.d1,d2:b.d2,ids:b.itens.map(x=>x.id),mes:m.mes,cats:[...b.cats],titulo:m.titulo,light:m.light});};
  if(sb){$("tlEditar").onclick=()=>editarBloco(sb);$("tlOk").onclick=()=>{anualSel=null;rAnual();};}
  if(sb)box.querySelectorAll(".tl-info [data-nvb]").forEach(el=>el.onclick=async()=>{const k=sb.nivel===el.dataset.nvb?"":el.dataset.nvb;sb.itens.forEach(x=>x.nivel=k);await save();rAnual();rHome();});
  const tl=box.querySelector(".tl");
@@ -5490,8 +5523,8 @@ function rAnual(){
    aArrastar=true;dica(e);
    const move=ev=>{
     let dd=Math.round(((alto?ev.clientY:ev.clientX)-p0)/pxDia);
-    if(modo==="ini")d1=Math.max(1,Math.min(b.d2-6,b.d1+dd)),d2=b.d2;
-    else if(modo==="fim")d2=Math.min(365,Math.max(b.d1+6,b.d2+dd)),d1=b.d1;
+    if(modo==="ini")d1=Math.max(1,Math.min(b.d2,b.d1+dd)),d2=b.d2;
+    else if(modo==="fim")d2=Math.min(365,Math.max(b.d1,b.d2+dd)),d1=b.d1;
     else{dd=Math.max(1-b.d1,Math.min(365-b.d2,dd));d1=b.d1+dd;d2=b.d2+dd;}
     el.style.cssText=pos(d1,d2,base+b.faixa+nf);
     $("tlDatas").textContent=fmtDia(d1)+" – "+fmtDia(d2);
