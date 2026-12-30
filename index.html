@@ -1309,7 +1309,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 10:31</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 10:42</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -1790,6 +1790,7 @@ async function load(){
  }
  if(D&&D.tracker&&Object.keys(D.tracker).length){Object.assign(trk,D.tracker);D.tracker={};await persist("trk");}
  await rolarTarefasAtrasadas();
+ if(ajustarFerias())await save();
  rPause();rSomBtn();
 }
 // tarefas com dia de trabalho no passado, ainda por resolver, passam para hoje.
@@ -1798,7 +1799,7 @@ async function rolarTarefasAtrasadas(){
  if(!D||!D.tarefas)return;
  const h=hoje();let n=0;
  D.tarefas.forEach(t=>{
-  if(t.data&&t.data<h&&t.estado!=="concluída"&&t.estado!=="arquivada"){t.data=h;n++;}
+  if(t.data&&t.data<h&&t.estado!=="concluída"&&t.estado!=="arquivada"){t.data=emFerias(h)?proxUtil(h):h;n++;}
  });
  if(n){await save();setSt(`${n} tarefa${n===1?"":"s"} transitou para hoje`);}
 }
@@ -5294,13 +5295,35 @@ function btnFerias(iso){
  const on=emFerias(iso);
  return `<button type="button" class="bfer${on?" on":""}" data-ferias="${iso}" title="${on?"Tirar férias":"Marcar como férias"}">${on?"férias ✓":"férias"}</button>`;
 }
+function proxUtil(iso){
+ const d=new Date(iso+"T12:00");
+ do{d.setDate(d.getDate()+1);}while(isFolga(d));
+ return isoLocal(d);
+}
+// tarefas por fazer saem dos dias de férias; se o dia for desmarcado, voltam
+function ajustarFerias(){
+ const h=hoje();let n=0;
+ (D.tarefas||[]).forEach(t=>{
+  if(t.estado==="concluída"||t.estado==="arquivada")return;
+  if(t.feriasDe&&t.data!==t.feriasPara){delete t.feriasDe;delete t.feriasPara;} // mudada à mão: fica onde está
+  const de=t.feriasDe||t.data;
+  if(!de||(!t.feriasDe&&!(emFerias(de)&&de>=h)))return;
+  let nova=emFerias(de)?proxUtil(de):de;
+  if(nova<h)nova=emFerias(h)?proxUtil(h):h;
+  if(nova!==t.data){t.data=nova;n++;}
+  if(emFerias(de)){t.feriasDe=de;t.feriasPara=nova;}else{delete t.feriasDe;delete t.feriasPara;}
+ });
+ return n;
+}
 document.addEventListener("click",async e=>{
  const b=e.target.closest&&e.target.closest("[data-ferias]");if(!b)return;
  e.preventDefault();e.stopPropagation();
  const iso=b.dataset.ferias;
  D.folgas=D.folgas||[];
  D.folgas=emFerias(iso)?D.folgas.filter(x=>x!==iso):[...D.folgas,iso].sort();
- await save();rAgendaVista();rHoje();tick();
+ const n=ajustarFerias();
+ await save();rAll();rAgendaVista();tick();
+ if(n)setSt(n+(n===1?" tarefa mudou":" tarefas mudaram")+" de dia");
 },true);
 function diasUteis(off){
  const d=new Date();d.setHours(12,0,0,0);
