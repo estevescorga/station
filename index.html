@@ -1309,7 +1309,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 10:42</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 11:10</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -6608,11 +6608,12 @@ document.addEventListener("keydown",e=>{
 #mnBox div.mi:hover{background:rgba(0,0,0,.05)}
 #mnBox div.mi b{font-size:13px}#mnBox div.mi span{font-size:11px;opacity:.65}
 .mnHide{display:none!important}
+@media (max-width:600px){#nav{display:flex!important;flex-wrap:nowrap!important;gap:5px!important}#nav button{flex:1 1 auto!important;min-width:0!important;padding-left:2px!important;padding-right:2px!important;letter-spacing:.02em!important;font-size:10px!important;white-space:nowrap}}
 </style>
 <script>
 (function(){
  const q=s=>document.querySelector(s), t=x=>q('.headicos [title^="'+x+'"]'), v=x=>q('#nav [data-v="'+x+'"]');
- const G=[["Station",[["Tarefas",v("TAREFAS"),"Lista completa de tarefas"],["Gestão",v("GESTAO"),"Gestão da RIMA"],["Registos",v("REGISTOS"),"Cópia da folha de registos"],["Casa",v("CASA"),"Tarefas caseiras"],["Tarefas de casa",t("Tarefas de casa"),"Trabalho que podes fazer em casa"],["Light tasks",t("Light tasks"),"Tarefas leves"],["Pessoal",t("Pessoal"),"Notas e objetivos teus"],["Tracker",t("Tracker"),"Tempo registado"]]],
+ const G=[["Station",[["Tarefas",v("TAREFAS"),"Lista completa de tarefas"],["Gestão",v("GESTAO"),"Gestão da RIMA"],["Registos",v("REGISTOS"),"Cópia da folha de registos"],["Casa",v("CASA"),"Tarefas caseiras"],["Serviços",v("SERVICOS"),"Calculadora, preços e condições"],["Tarefas de casa",t("Tarefas de casa"),"Trabalho que podes fazer em casa"],["Light tasks",t("Light tasks"),"Tarefas leves"],["Pessoal",t("Pessoal"),"Notas e objetivos teus"],["Tracker",t("Tracker"),"Tempo registado"]]],
   ["Ligações",[["Conversa Goten",t("Conversa GOTEN"),"Chat com o Claude"],["Calendar",t("Google Calendar"),"Agenda Google"],["Keep",t("Google Keep"),"Notas rápidas"],["Gmail",t("Gmail"),"Email"],["WhatsApp",t("WhatsApp"),"Mensagens"],["Registos 2027",t("Sheet de registos"),"Folha de faturação"],["Notícias",t("Google Notícias"),"Google Notícias"]]],
   ["Definições",[["Som dos blocos",q("#btnSom"),"Liga ou desliga o aviso"],["Modo escuro",q("#btnDark"),"Claro ou escuro"],["Melhorias",t("Melhorias"),"Pedidos de alteração à Station"]]]];
  const box=document.createElement("div");box.id="mnBox";box.className="card";
