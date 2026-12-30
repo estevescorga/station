@@ -842,14 +842,16 @@ body.paused #pauseTint{opacity:1;}
 .tl.alto .tl-bar{justify-content:flex-start;align-items:stretch;padding-top:6px}
 .tl.alto .tl-bar div{height:10px;width:100%;flex-direction:row}
 .tl.alto .tl-bar i{height:100%}
-.tl-b{z-index:1;min-width:0;background:color-mix(in srgb,var(--c) 22%,var(--bg));border-left:4px solid var(--c);border-radius:8px;padding:6px 7px;font-size:11px;line-height:1.25;cursor:pointer;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
-.tl.alto .tl-b{border-left:none;border-top:4px solid var(--c)}
-.tl-b.leve{background:color-mix(in srgb,var(--c) 10%,var(--bg));border-style:dashed}
+.tl-b{z-index:1;min-width:0;background:color-mix(in srgb,var(--txt) 7%,var(--bg));border:1px solid color-mix(in srgb,var(--txt) 16%,transparent);border-radius:8px;padding:6px 7px;font-size:11px;line-height:1.25;cursor:pointer;overflow-wrap:anywhere;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.tl-b.leve{background:var(--bg);border-style:dashed}
 .tl-b.fora{opacity:.18}
-.tl-b em{display:flex;gap:3px}
-.tl-b em i{width:6px;height:6px;border-radius:50%}
+.tl-b em{display:flex;flex-wrap:wrap;gap:3px}
+.tl-b em i{font:600 8.5px 'IBM Plex Mono',monospace;font-style:normal;color:#fff;border-radius:4px;padding:2px 4px}
 .tl-f{background:none;border:1px solid transparent;border-radius:8px;padding:4px 8px;cursor:pointer}
 .tl-f.on{border-color:var(--txt)}
+.tl-f{font-size:11px;color:inherit}
+.tl-f i{width:auto!important;height:auto!important;display:inline-block;font:600 8.5px 'IBM Plex Mono',monospace;font-style:normal;color:#fff;border-radius:4px;padding:2px 4px;margin-right:5px}
+.tl-nota{font-size:10px;color:var(--soft);width:100%}
 .tl-ctxs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}
 .tl-ctx{font-size:11px;display:flex;flex-direction:column;gap:2px;border-top:2px solid var(--line);padding-top:6px}
 .tl-ctx.agora{border-color:var(--acc)}
@@ -1343,7 +1345,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 12:47</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 14:30</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -5220,6 +5222,7 @@ function editarMeta(id){
 }
 /* vista anual: linha do tempo. Deitado (ecrã largo) o tempo corre na horizontal, ao alto na vertical */
 let anualFiltro=null;
+const CURTO={planeamento:"planear",conteudo:"criar",divulgacao:"divulgar",producao:"produzir",reestruturacao:"rever"};
 const ALTO=window.matchMedia("(orientation: portrait)");
 ALTO.addEventListener("change",()=>{if(agModo==="anual"&&D)rAnual();});
 function blocosAnuais(){
@@ -5272,9 +5275,9 @@ function rAnual(){
   h+=`<div class="tl-bar" style="${pos(i+1,i+1,2)}"><span>${carga[i].tot||""}</span><div>${seg}</div></div>`;
  }
  blocos.forEach(b=>{
-  const c=cor(b.cats[0]), fora=anualFiltro&&!b.cats.includes(anualFiltro);
-  h+=`<div class="tl-b${b.light?" leve":""}${fora?" fora":""}" style="--c:${c};${pos(b.ini,b.fim,base+b.faixa)}" data-bids="${b.itens.map(x=>x.id+":"+x.mes).join(",")}" data-ini="${b.ini}" data-fim="${b.fim}">
-   <span>${esc(b.titulo)}</span><em>${b.cats.map(k=>`<i style="background:${cor(k)}"></i>`).join("")}</em></div>`;
+  const fora=anualFiltro&&!b.cats.includes(anualFiltro);
+  h+=`<div class="tl-b${b.light?" leve":""}${fora?" fora":""}" style="${pos(b.ini,b.fim,base+b.faixa)}" data-bids="${b.itens.map(x=>x.id+":"+x.mes).join(",")}" data-ini="${b.ini}" data-fim="${b.fim}">
+   <span>${esc(b.titulo)}</span><em>${b.cats.map(k=>`<i style="background:${cor(k)}">${CURTO[k]}</i>`).join("")}</em></div>`;
  });
  const cols=alto?`38px 34px repeat(${n},minmax(88px,1fr))`:`repeat(12,minmax(78px,1fr))`;
  const rows=alto?`repeat(12,minmax(64px,auto))`:`auto 70px 4px repeat(${n},auto)`;
@@ -5288,7 +5291,7 @@ function rAnual(){
  const topo=$("anualTopo");if(topo)topo.innerHTML="";
  const leg=$("anualLeg");
  if(leg){
-  leg.innerHTML=Object.keys(CATS_ANUAL).map(k=>`<button type="button" class="catleg tl-f${anualFiltro===k?" on":""}" data-f="${k}">${iconeCat(k,12)}${CATS_ANUAL[k].nome}</button>`).join("");
+  leg.innerHTML=Object.keys(CATS_ANUAL).map(k=>`<button type="button" class="catleg tl-f${anualFiltro===k?" on":""}" data-f="${k}"><i style="background:${cor(k)}">${CURTO[k]}</i>${CATS_ANUAL[k].nome}</button>`).join("")+`<span class="tl-nota">gráfico: n.º de objectivos por mês, nas mesmas cores · toca numa categoria para filtrar</span>`;
   leg.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{anualFiltro=anualFiltro===b.dataset.f?null:b.dataset.f;rAnual();});
  }
  box.querySelectorAll("[data-anadd]").forEach(b=>b.onclick=()=>novaMeta(+b.dataset.anadd));
