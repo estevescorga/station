@@ -1309,7 +1309,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 11:10</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 11:15</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -6623,6 +6623,39 @@ document.addEventListener("keydown",e=>{
  const b=document.createElement("button");b.id="mnBtn";b.className="ico";b.title="Menu";b.textContent="\u2630";h.appendChild(b);
  b.onclick=e=>{e.stopPropagation();const r=b.getBoundingClientRect();box.style.top=(r.bottom+8)+"px";box.style.left=Math.max(8,Math.min(r.right-340,innerWidth-350))+"px";box.classList.toggle("on");};
  document.addEventListener("pointerdown",e=>{if(e.target!==b&&!box.contains(e.target))box.classList.remove("on");});
+})();
+</script>
+<style>
+body.look2.look2{--bg:#FBF8F0;--txt:#171512;--soft:#6D675C;--line:#171512;--sh-d:transparent;--sh-l:transparent;--ink:#171512;--acc:#E0401F;--acc2:#1F5FBF;--ok:#2F7D4F}
+body.look2.look2[data-theme="REC"]{--acc:#8B3FA8}
+body.look2.look2[data-theme="CASA"]{--acc:#0E7C72}
+body.look2.look2.dark{--bg:#121210;--txt:#F3EFE4;--soft:#A8A294;--line:#8E887A;--ink:#D9D3C4;--acc:#FF6A45;--acc2:#6FA8FF;--ok:#7FCB97}
+body.look2::after{display:none}
+body.look2 h1,body.look2 h2.sec{font-family:'Lora',serif!important;font-style:italic;letter-spacing:0}
+body.look2 h1{font-size:30px}
+body.look2 .card{border-radius:4px!important}
+body.look2 button,body.look2 .ico,body.look2 input,body.look2 .pin{border-radius:3px!important}
+body.look2 .nav button.on{background:var(--ink)!important;color:var(--bg)!important}
+</style>
+<script>
+// segundo aspeto "Tinta": troca as sombras suaves por contornos, sem mexer no layout
+(function(){
+ let css="";
+ for(const sh of document.styleSheets){let rules;try{rules=sh.cssRules;}catch(e){continue;}
+  for(const r of rules){
+   const bs=r.style&&r.style.boxShadow;if(!bs||!bs.includes("--sh-"))continue;
+   const sel=r.selectorText.split(/,(?![^(]*\))/).map(x=>{x=x.trim();return /^body/.test(x)?x.replace(/^body/,"body.look2"):"body.look2 "+x;}).join(",");
+   css+=sel+(bs.includes("inset")?"{box-shadow:inset 0 0 0 1.5px var(--ink)!important;background-color:color-mix(in srgb,var(--ink) 8%,var(--bg))}":"{box-shadow:0 0 0 1.5px var(--ink)!important}");
+  }
+ }
+ css+="body.look2 .card{box-shadow:0 0 0 1.5px var(--ink),5px 5px 0 1px var(--ink)!important}";
+ const st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
+ const aplica=v=>document.body.classList.toggle("look2",v);
+ try{aplica(localStorage.getItem("station:aspeto")==="tinta");}catch(e){}
+ const box=document.getElementById("mnBox");
+ const i=document.createElement("div");i.className="mi";i.id="mnAspeto";i.innerHTML="<b>Aspeto</b><span>Alterna entre Suave e Tinta</span>";
+ i.onclick=()=>{const v=!document.body.classList.contains("look2");aplica(v);try{localStorage.setItem("station:aspeto",v?"tinta":"suave");}catch(e){}box.classList.remove("on");};
+ const def=[...box.querySelectorAll("h6")].find(h=>h.textContent==="Definições");def.after(i);
 })();
 </script>
 </body>
