@@ -846,6 +846,7 @@ body.paused #pauseTint{opacity:1;}
 .tl.alto .tl-b span{-webkit-line-clamp:4}
 .tl-b.leve{background:var(--bg);border:1px dashed var(--line)}
 .tl-b.fora{opacity:.18}
+.tl.deitado .tl-b{min-height:26px;align-items:center}
 .tl-faixa{z-index:0;pointer-events:none;align-self:stretch;justify-self:stretch;border-left:1px solid color-mix(in srgb,var(--txt) 9%,transparent)}
 .tl.alto .tl-faixa{border-left:none;border-top:1px solid color-mix(in srgb,var(--txt) 9%,transparent)}
 .tl-faixa.par{background:color-mix(in srgb,var(--txt) 2.5%,transparent)}
@@ -1240,8 +1241,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
   <div class="week" id="wGrid" hidden></div>
   <div id="anualWrap" hidden>
    <div id="anualTopo" class="anualTopo"></div>
-   <div class="catlegs" id="anualLeg" style="margin-bottom:12px"></div>
-   <div id="anualGrid"></div>
+      <div id="anualGrid"></div>
   </div>
 </div>
 
@@ -1405,8 +1405,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
   <div class="mhead"><h3 id="metaTit"></h3><button class="ico" style="width:30px;height:30px;font-size:13px" onclick="fecharMeta()" title="Fechar">✕</button></div>
   <label class="trkfl" style="display:block;margin-bottom:6px">objectivo</label>
   <input class="pin" id="metaInput" placeholder="o que queres alcançar…" style="width:100%;margin-bottom:16px"/>
-  <label class="trkfl" style="display:block;margin-bottom:8px">categoria</label>
-  <div id="metaCats" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"></div>
   <button class="btn" id="metaLight" style="margin-bottom:20px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5c0 7-6 12-13 12H4c0-7 5-12 12-12 2 0 4 0 4 0Z"/></svg>light task</button>
   <div style="display:flex;gap:8px;justify-content:flex-end">
    <button class="btn" onclick="fecharMeta()">cancelar</button>
@@ -1418,7 +1416,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 17:19</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 18:37</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -5306,6 +5304,7 @@ function catsDe(x){
  return CATS_ANUAL[c]?[c]:[];
 }
 function iconeCat(k,tam){
+ return ""; // categorias retiradas da vista (os dados ficam guardados)
  const c=CATS_ANUAL[k];if(!c)return "";
  return `<svg width="${tam||12}" height="${tam||12}" viewBox="0 0 24 24" fill="none" stroke="${c.cor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${c.ic}</svg>`;
 }
@@ -5314,7 +5313,7 @@ function metaLinha(x,comDel){
  const cs=catsDe(x);
  return `<div class="anualMeta">
    <span contenteditable data-antit="${x.id}">${esc(x.titulo)}</span>
-   <span class="metaicons" data-anedit="${x.id}" title="clica para escolher categorias">${cs.map(k=>iconeCat(k)).join("")||'<span class="hsub" style="font-size:9px">sem categoria</span>'}</span>
+   
    ${comDel?`<button class="ico" style="width:16px;height:16px;font-size:9px" data-andel="${x.id}" title="apagar">✕</button>`:""}
   </div>`;
 }
@@ -5404,7 +5403,7 @@ function rAnual(){
  const perm=D.metasAnuais.filter(x=>x.mes===0);
  perm.forEach((x,k)=>{
   const cs=catsDe(x),fora=anualFiltro&&!cs.includes(anualFiltro);
-  h+=`<div class="tl-b ano hoje${fora?" fora":""}" style="${pos(1,365,base+k)}" data-anedit="${x.id}"><span>${esc(x.titulo)} · todo o ano</span><em>${cs.map(c=>`<i style="background:${cor(c)}"></i>`).join("")}</em></div>`;
+  h+=`<div class="tl-b ano hoje${fora?" fora":""}" style="${pos(1,365,base+k)}" data-anedit="${x.id}"><span>${esc(x.titulo)} · todo o ano</span></div>`;
  });
  // datas importantes: etiqueta antes do eixo e linha no dia certo
  const linhasFest=[];let ultAlto=0;
@@ -5424,7 +5423,7 @@ function rAnual(){
   const agoraB=b.d1<=hj&&hj<=b.d2;
   const fora=anualFiltro&&!b.cats.includes(anualFiltro), sel=b.itens.some(x=>x.id===anualSel);
   h+=`<div class="tl-b${agoraB?" hoje":""}${b.light?" leve":""}${fora?" fora":""}${sel?" sel":""}" style="${pos(b.d1,b.d2,base+b.faixa)}" data-bid="${b.id}" aria-label="${esc(b.titulo)} · ${fmtDia(b.d1)} – ${fmtDia(b.d2)}">
-   <s data-pega="ini"></s><span>${esc(b.titulo)}</span><em>${b.cats.map(k=>`<i style="background:${cor(k)}"></i>`).join("")}</em><s data-pega="fim"></s></div>`;
+   <s data-pega="ini"></s><span>${esc(b.titulo)}</span><s data-pega="fim"></s></div>`;
  });
  const nf=alto?0:Math.max(1,linhasFest.length);
  if(!alto){
@@ -5441,11 +5440,6 @@ function rAnual(){
   <div class="tl-scroll card"><div class="tl ${alto?"alto":"deitado"}" style="grid-template-columns:${cols};grid-template-rows:${rows}">${h}</div></div>
 `;
  const topo=$("anualTopo");if(topo)topo.innerHTML="";
- const leg=$("anualLeg");
- if(leg){
-  leg.innerHTML=Object.keys(CATS_ANUAL).map(k=>`<button type="button" class="catleg tl-f${anualFiltro===k?" on":""}" data-f="${k}"><i style="background:${cor(k)}"></i>${CATS_ANUAL[k].nome}</button>`).join("")+`<span class="tl-nota">cada ponto é uma categoria · toca numa categoria para filtrar</span>`;
-  leg.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{anualFiltro=anualFiltro===b.dataset.f?null:b.dataset.f;rAnual();});
- }
  box.querySelectorAll("[data-anadd]").forEach(b=>b.onclick=()=>novaMeta(+b.dataset.anadd));
  box.querySelectorAll("[data-anedit]").forEach(b=>b.onclick=()=>editarMeta(b.dataset.anedit));
  box.querySelectorAll("[data-fest]").forEach(b=>b.onclick=()=>{const o=OPORTUNIDADES[+b.dataset.fest];box.querySelector(".tl-info").innerHTML=`<b>${esc(o.nome)} · ${fmtDia(INI_MES[o.mes-1]+o.dia-1)}</b><span>preparar a partir de ${fmtDia(INI_MES[o.cMes-1]+o.cDia-1)} · ${esc(o.nota)}</span>`;});
