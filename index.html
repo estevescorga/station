@@ -1307,7 +1307,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 10:04</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 10:18</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -6542,5 +6542,30 @@ document.addEventListener("keydown",e=>{
 })();
 </script>
 <div id="alertaVeu"></div>
+<style>
+#mnBtn{width:30px;height:30px;font-size:16px}
+#mnBox{position:fixed;z-index:999;display:none;width:340px;max-width:92vw;max-height:80vh;overflow:auto;padding:10px}
+#mnBox.on{display:block}
+#mnBox h6{margin:10px 6px 4px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
+#mnBox div.mi{display:flex;flex-direction:column;padding:7px 8px;border-radius:10px;cursor:pointer}
+#mnBox div.mi:hover{background:rgba(0,0,0,.05)}
+#mnBox div.mi b{font-size:13px}#mnBox div.mi span{font-size:11px;opacity:.65}
+.mnHide{display:none!important}
+</style>
+<script>
+(function(){
+ const q=s=>document.querySelector(s), t=x=>q('.headicos [title^="'+x+'"]'), v=x=>q('#nav [data-v="'+x+'"]');
+ const G=[["Station",[["Tarefas",v("TAREFAS"),"Lista completa de tarefas"],["Gestão",v("GESTAO"),"Gestão da RIMA"],["Registos",v("REGISTOS"),"Cópia da folha de registos"],["Casa",v("CASA"),"Tarefas caseiras"],["Tarefas de casa",t("Tarefas de casa"),"Trabalho que podes fazer em casa"],["Light tasks",t("Light tasks"),"Tarefas leves"],["Pessoal",t("Pessoal"),"Notas e objetivos teus"],["Tracker",t("Tracker"),"Tempo registado"]]],
+  ["Ligações",[["Conversa Goten",t("Conversa GOTEN"),"Chat com o Claude"],["Calendar",t("Google Calendar"),"Agenda Google"],["Keep",t("Google Keep"),"Notas rápidas"],["Gmail",t("Gmail"),"Email"],["WhatsApp",t("WhatsApp"),"Mensagens"],["Registos 2027",t("Sheet de registos"),"Folha de faturação"],["Notícias",t("Google Notícias"),"Google Notícias"]]],
+  ["Definições",[["Som dos blocos",q("#btnSom"),"Liga ou desliga o aviso"],["Modo escuro",q("#btnDark"),"Claro ou escuro"],["Melhorias",t("Melhorias"),"Pedidos de alteração à Station"]]]];
+ const box=document.createElement("div");box.id="mnBox";box.className="card";
+ G.forEach(([g,L])=>{box.insertAdjacentHTML("beforeend","<h6>"+g+"</h6>");L.forEach(([n,el,d])=>{if(!el)return;const i=document.createElement("div");i.className="mi";i.innerHTML="<b>"+n+"</b><span>"+d+"</span>";i.onclick=()=>{box.classList.remove("on");el.click();};box.appendChild(i);el.classList.add("mnHide");});});
+ document.body.appendChild(box);
+ const h=q(".headicos");h.querySelector(".hsep")?.classList.add("mnHide");
+ const b=document.createElement("button");b.id="mnBtn";b.className="ico";b.title="Menu";b.textContent="\u2630";h.appendChild(b);
+ b.onclick=e=>{e.stopPropagation();const r=b.getBoundingClientRect();box.style.top=(r.bottom+8)+"px";box.style.left=Math.max(8,Math.min(r.right-340,innerWidth-350))+"px";box.classList.toggle("on");};
+ document.addEventListener("pointerdown",e=>{if(e.target!==b&&!box.contains(e.target))box.classList.remove("on");});
+})();
+</script>
 </body>
 </html>
