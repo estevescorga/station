@@ -1433,7 +1433,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 19:17</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 19:42</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -2646,7 +2646,7 @@ function rHome(){
  const hs=$("hSoltas");
  if(hs){
   const ids=(D.ideiasSoltas||[]).filter(x=>!x.tratada);
-  hs.innerHTML=`<div class="card hcard"><h5><span class="boxgrip" title="arrastar para reorganizar">⠿</span>ideias soltas · ${ids.length}<button class="ico" style="width:22px;height:22px;margin-left:auto" title="Nova ideia" onclick="addIdeiaSolta()">＋</button></h5>`+
+  hs.innerHTML=`<div class="card hcard"><h5 style="display:flex;align-items:center"><span class="boxgrip" title="arrastar para reorganizar">⠿</span>ideias soltas · ${ids.length}<button class="ico" style="width:22px;height:22px;font-size:12px;margin-left:auto" title="Nova ideia" onclick="addIdeiaSolta()">+</button></h5>`+
    ids.map(x=>`<div class="hitem"><button class="hchk" data-istrat2="${x.id}" title="marcar como tratada"></button><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.texto)}</span><button class="ico" style="width:18px;height:18px;font-size:9px;flex-shrink:0" data-isdel2="${x.id}" title="apagar">✕</button></div>`).join("")+
    `</div>`;
   hs.querySelectorAll("[data-istrat2]").forEach(b=>b.addEventListener("click",async()=>{
