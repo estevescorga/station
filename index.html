@@ -1196,7 +1196,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
   <button data-v="GESTAO">Gestão</button>
   <button data-v="REGISTOS">Registos</button>
   <button data-v="SERVICOS">Serviços</button>
-  <button data-v="CASA">Casa</button>
 </div>
 
   <div class="hometop">
@@ -1330,6 +1329,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 
 <!-- ============ GESTÃO ============ -->
 <div class="view" id="v-GESTAO">
+  <div id="gestNova"></div>
+  <div hidden>
   <h2 class="sec">Comercial</h2>
   <div class="fin" id="finC"></div>
   <div class="pipe" id="pipeC"></div>
@@ -1337,6 +1338,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
   <h2 class="sec" style="display:flex;justify-content:space-between;align-items:center">Despesas<span style="display:flex;gap:8px;align-items:center"><select id="fMesD" class="pin"></select></span></h2>
   <div class="fin" id="finD"></div>
   <div class="card" style="padding:6px 0" id="despList"></div>
+</div>
 </div>
 
 <!-- ============ REGISTOS ============ -->
@@ -1433,7 +1435,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v30/12 19:42</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v31/12 00:04</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -1536,7 +1538,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
       <div id="inboxList"></div>
     </div>
     <div class="filters">
-      <select id="fCat"><option value="">todas categorias</option><option value="RIMA">CLIENTES</option><option value="COMERCIAL">RIMA</option><option value="REC">REC</option><option value="CASA">CASA</option></select>
+      <select id="fCat"><option value="">todas categorias</option><option value="RIMA">CLIENTES</option><option value="COMERCIAL">RIMA</option><option value="REC">REC</option></select>
       <select id="fProj"><option value="">todos projectos</option></select>
       <select id="fEst"><option value="">ativas</option><option value="ativa">ativa</option><option>em espera</option><option>concluída</option><option value="*">todas</option></select>
       <select id="fOrd"><option value="data">ordenar: data</option><option value="manual">ordenar: manual</option></select>
@@ -1547,7 +1549,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
    <div class="cal card" id="calBox"></div>
   </div>
   <div class="addrow">
-    <select id="nCat"><option value="RIMA">CLIENTES</option><option value="COMERCIAL">RIMA</option><option value="REC">REC</option><option value="CASA">CASA</option></select>
+    <select id="nCat"><option value="RIMA">CLIENTES</option><option value="COMERCIAL">RIMA</option><option value="REC">REC</option></select>
     <input id="nProj" placeholder="projecto" style="min-width:110px" />
     <input id="nTit" class="g2" placeholder="nova tarefa" />
     <input id="nData" type="date" />
@@ -2575,7 +2577,7 @@ function rHome(){
  $("hEspera").innerHTML=esp.map(t=>{
   const pid=(D.projectos.find(x=>x.nome===t.projecto)||{}).id||"";
   const quem=(t.responsavel||"Ricardo")==="Marta"?` <span class="chip" style="display:inline;color:var(--acc2)">Marta</span>`:"";
-  return `<div class="hitem"${pid?` data-op="${pid}" style="cursor:pointer"`:""}>${pmark(t)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0">${esc(t.titulo)}${quem}</span><span class="hm">${esc(t.projecto||"")}</span></div>`;
+  return `<div class="hitem" data-tarefa="${t.id}"${pid?` data-op="${pid}" style="cursor:pointer"`:""}>${pmark(t)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0">${esc(t.titulo)}${quem}</span><span class="hm">${esc(t.projecto||"")}</span></div>`;
  }).join("")||`<div class="hsub">nada em espera</div>`;
  $("hEspera").querySelectorAll("[data-op]").forEach(e=>e.addEventListener("click",()=>openP(e.dataset.op)));
  document.querySelectorAll("#hUrgMarta [data-hc]").forEach(b=>b.addEventListener("click",async e=>{
@@ -4124,6 +4126,20 @@ function juntarObjectivos(){
  });
  D.metasAnuais=D.metasAnuais.filter(x=>!fora.has(x));
  D._juntaMetas=true;return true;
+}
+// a secção CASA deixou de existir: passa tudo para REC; os projectos fechados de CASA ficam guardados em D.apagados
+function migrarCasa(){
+ if(!D||!D.projectos||D._semCasa)return false;
+ const fora=D.projectos.filter(p=>p.categoria==="CASA"&&["concluído","arquivado"].includes(p.estado));
+ const nomes=new Set(fora.map(p=>p.nome));
+ const doFora=t=>t.categoria==="CASA"&&nomes.has(t.projecto);
+ D.apagados=D.apagados||[];
+ D.apagados.push({quando:hoje(),projectos:fora,tarefas:D.tarefas.filter(doFora)});
+ D.tarefas=D.tarefas.filter(t=>!(doFora(t)&&t.estado==="concluída"));
+ D.tarefas.forEach(t=>{if(doFora(t))t.projecto="Inbox";if(t.categoria==="CASA")t.categoria="REC";});
+ D.projectos=D.projectos.filter(p=>!fora.includes(p));
+ D.projectos.forEach(p=>{if(p.categoria==="CASA")p.categoria="REC";});
+ D._semCasa=true;return true;
 }
 const CHECKS_PRONTAS=[
  {k:"pronto",n:"conteúdo pronto"},
@@ -5951,7 +5967,7 @@ function prmark(){
  return `<svg class="pmk" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#8B6BB1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>`;
 }
 // tarefas agrupadas por secção (clientes, rima, rec, casa, inbox) com divisões discretas
-const SECS_TAREFA=[["RIMA","clientes"],["COMERCIAL","rima"],["REC","rec"],["CASA","casa"],["INBOX","inbox"]];
+const SECS_TAREFA=[["RIMA","clientes"],["COMERCIAL","rima"],["REC","rec"],["INBOX","inbox"]];
 function secaoTarefa(t){
  if(projGenerico(t))return "INBOX";
  const p=(D.projectos||[]).find(x=>x.nome===t.projecto);
@@ -6926,7 +6942,9 @@ async function boot(){
  try{if(migrarRedes())await save();}catch(e){console.error(e);}
  try{if(migrarHorario2027())await save();}catch(e){console.error(e);}
  try{if(juntarObjectivos()){await save();rAll();}}catch(e){console.error(e);}
+ try{if(migrarCasa()){await save();}}catch(e){console.error(e);}
  rAll();aCada(15000,tick);
+ window.stPronta=true;
 }
 // A entrada passa a validar a chave real contra o Worker, não no browser.
 async function gateTry(){
@@ -6962,20 +6980,24 @@ document.addEventListener("keydown",e=>{
 #mnBox{position:fixed;z-index:999;display:none;width:340px;max-width:92vw;max-height:80vh;overflow:auto;padding:10px}
 #mnBox.on{display:block}
 #mnBox h6{margin:10px 6px 4px;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.55}
-#mnBox div.mi{display:flex;flex-direction:column;padding:7px 8px;border-radius:10px;cursor:pointer}
-#mnBox div.mi:hover{background:rgba(0,0,0,.05)}
-#mnBox div.mi b{font-size:13px}#mnBox div.mi span{font-size:11px;opacity:.65}
+#mnBox .mgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#mnBox div.mi{display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 3px 8px;border-radius:12px;cursor:pointer;text-align:center}
+#mnBox div.mi:hover{background:rgba(127,127,127,.12)}
+#mnBox div.mi svg{width:24px;height:24px}
+#mnBox div.mi b{font-size:10.5px;font-weight:500;line-height:1.2}
 .mnHide{display:none!important}
 @media (max-width:600px){#nav{display:flex!important;flex-wrap:nowrap!important;gap:5px!important}#nav button{flex:1 1 auto!important;min-width:0!important;padding-left:2px!important;padding-right:2px!important;letter-spacing:.02em!important;font-size:10px!important;white-space:nowrap}}
 </style>
 <script>
 (function(){
  const q=s=>document.querySelector(s), t=x=>q('.headicos [title^="'+x+'"]'), v=x=>q('#nav [data-v="'+x+'"]');
- const G=[["Station",[["Tarefas",v("TAREFAS"),"Lista completa de tarefas"],["Gestão",v("GESTAO"),"Gestão da RIMA"],["Registos",v("REGISTOS"),"Cópia da folha de registos"],["Casa",v("CASA"),"Tarefas caseiras"],["Serviços",v("SERVICOS"),"Calculadora, preços e condições"],["Tarefas de casa",t("Tarefas de casa"),"Trabalho que podes fazer em casa"],["Light tasks",t("Light tasks"),"Tarefas leves"],["Pessoal",t("Pessoal"),"Notas e objetivos teus"],["Tracker",t("Tracker"),"Tempo registado"]]],
+ const G=[["Station",[["Gestão",v("GESTAO"),"Gestão da RIMA"],["Serviços",v("SERVICOS"),"Calculadora, preços e condições"],["Tarefas de casa",t("Tarefas de casa"),"Trabalho que podes fazer em casa"],["Light tasks",t("Light tasks"),"Tarefas leves"],["Pessoal",t("Pessoal"),"Notas e objetivos teus"],["Tracker",t("Tracker"),"Tempo registado"]]],
   ["Ligações",[["Conversa Goten",t("Conversa GOTEN"),"Chat com o Claude"],["Calendar",t("Google Calendar"),"Agenda Google"],["Keep",t("Google Keep"),"Notas rápidas"],["Gmail",t("Gmail"),"Email"],["WhatsApp",t("WhatsApp"),"Mensagens"],["Registos 2027",t("Sheet de registos"),"Folha de faturação"],["Notícias",t("Google Notícias"),"Google Notícias"]]],
   ["Definições",[["Som dos blocos",q("#btnSom"),"Liga ou desliga o aviso"],["Modo escuro",q("#btnDark"),"Claro ou escuro"],["Melhorias",t("Melhorias"),"Pedidos de alteração à Station"]]]];
  const box=document.createElement("div");box.id="mnBox";box.className="card";
- G.forEach(([g,L])=>{box.insertAdjacentHTML("beforeend","<h6>"+g+"</h6>");L.forEach(([n,el,d])=>{if(!el)return;const i=document.createElement("div");i.className="mi";i.innerHTML="<b>"+n+"</b><span>"+d+"</span>";i.onclick=()=>{box.classList.remove("on");el.click();};box.appendChild(i);el.classList.add("mnHide");});});
+ [v("TAREFAS"),v("REGISTOS")].forEach(el=>el&&el.classList.add("mnHide"));
+ const IC={"Gestão":'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',"Serviços":'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2"/>',"Tarefas de casa":'<path d="M3 11 12 4l9 7M6 10v10h12V10"/>',"Light tasks":'<path d="M5 19c0-9 5-14 15-14 0 10-6 15-13 13M5 19l8-8"/>',"Pessoal":'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',"Tracker":'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',"Conversa Goten":'<path d="M4 5h16v11H9l-5 4z"/>',"Calendar":'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',"Keep":'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11c.5.5 1 1.5 1 2h4c0-.5.5-1.5 1-2a6 6 0 0 0-3-11z"/>',"Gmail":'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 7 9-7"/>',"WhatsApp":'<path d="M4 20l1.5-4A8 8 0 1 1 8 18.5zM9 9c0 4 3 6 6 6"/>',"Registos 2027":'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',"Notícias":'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>',"Som dos blocos":'<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6"/>',"Modo escuro":'<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/>',"Melhorias":'<path d="M14 6a4 4 0 0 0-5 5l-6 6 4 4 6-6a4 4 0 0 0 5-5l-3 3-4-4z"/>'};
+ G.forEach(([g,L])=>{box.insertAdjacentHTML("beforeend","<h6>"+g+"</h6>");const gr=document.createElement("div");gr.className="mgr";box.appendChild(gr);L.forEach(([n,el,d])=>{if(!el)return;const i=document.createElement("div");i.className="mi";i.title=d;i.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(IC[n]||"")+"</svg><b>"+n+"</b>";i.onclick=()=>{box.classList.remove("on");el.click();};gr.appendChild(i);el.classList.add("mnHide");});});
  document.body.appendChild(box);
  const h=q(".headicos");h.querySelector(".hsep")?.classList.add("mnHide");
  const b=document.createElement("button");b.id="mnBtn";b.className="ico";b.title="Menu";b.textContent="\u2630";h.appendChild(b);
@@ -7115,6 +7137,162 @@ body.look-argila.dark .card,body.look-argila.dark .nav button,body.look-argila.d
 </script>
 <script>
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#navNotas")){e.stopPropagation();goNotasRima();}},true);
+</script>
+<div class="ovl" id="tkOvl"><div class="modal card" style="max-width:520px">
+ <div class="mhead"><h3>Tarefa</h3><button class="ico" style="width:30px;height:30px;font-size:13px" data-fx title="Fechar">✕</button></div>
+ <div id="tkCorpo"></div>
+</div></div>
+<div class="ovl" id="rgOvl"><div class="modal card" style="max-width:440px">
+ <div class="mhead"><h3 id="rgTit"></h3></div>
+ <div id="rgCorpo"></div>
+</div></div>
+<style>
+#tkOvl,#rgOvl{z-index:3000}
+.tkg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.tkg label,.tkl{display:flex;flex-direction:column;gap:5px;font:600 9.5px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--soft);min-width:0}
+.tkg .pin,.tkl .pin{width:100%;font-size:14px;text-transform:none}
+.tkf{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-bottom:18px}
+.tkf label{display:flex;align-items:center;gap:6px}
+.tka{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.chips .btn.on{box-shadow:inset 0 0 0 2px var(--acc);font-weight:700}
+.gt{padding:4px 0;overflow:auto;margin-bottom:26px;max-height:70vh}
+.gt table{width:100%;border-collapse:collapse;font-size:12.5px}
+.gt th,.gt td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.gt th{font:600 9.5px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);position:sticky;top:0;background:var(--bg);white-space:nowrap}
+.gt .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gt tr.tot td{font-weight:700;border-top:1.5px solid var(--txt)}
+.gt tr.sn td{opacity:.45}
+.gres{display:flex;flex-wrap:wrap;gap:20px;margin:0 0 12px;font-size:12px;color:var(--soft)}
+.gres b{display:block;font-size:19px;color:var(--txt)}
+</style>
+<script>
+/* ===== caixa da tarefa ===== */
+function abrirTarefa(id){
+ const t=D.tarefas.find(x=>x.id===id);if(!t)return false;
+ const projs=(D.projectos||[]).filter(p=>p.nome!=="Inbox"&&(p.estado!=="arquivado"&&p.estado!=="concluído"||p.nome===t.projecto));
+ const actual=projs.find(p=>p.nome===t.projecto&&p.categoria===t.categoria)||projs.find(p=>p.nome===t.projecto);
+ const nomeSec={RIMA:"Clientes",COMERCIAL:"Rima",REC:"Rec"};
+ const op=(v,txt,sel)=>`<option value="${esc(v)}"${sel?" selected":""}>${esc(txt)}</option>`;
+ $("tkCorpo").innerHTML=`
+  <label class="tkl" style="margin-bottom:12px">tarefa<textarea class="pin" id="tkTit" rows="2">${esc(t.titulo)}</textarea></label>
+  <label class="tkl" style="margin-bottom:12px">projecto<select class="pin" id="tkProjSel">${op("","Inbox (sem projecto)",!actual)}${Object.entries(nomeSec).map(([c,n])=>`<optgroup label="${n}">${projs.filter(p=>p.categoria===c).map(p=>op(p.id,p.nome,actual&&actual.id===p.id)).join("")}</optgroup>`).join("")}</select></label>
+  <div class="tkg">
+   <label>dia<input type="date" class="pin" id="tkData" value="${t.data||""}"></label>
+   <label>prazo<input type="date" class="pin" id="tkPrazo" value="${t.prazo||""}"></label>
+   <label>hora<input type="time" class="pin" id="tkHora" value="${t.hora||""}"></label>
+   <label>responsável<select class="pin" id="tkResp">${["Ricardo","Marta"].map(r=>op(r,r,(t.responsavel||"Ricardo")===r)).join("")}</select></label>
+   <label>estado<select class="pin" id="tkEst">${["ativa","em espera","concluída","arquivada"].map(e=>op(e,e,t.estado===e)).join("")}</select></label>
+  </div>
+  <div class="tkf">
+   <label><input type="checkbox" id="tkUrg"${t.danger?" checked":""}>urgente</label>
+   <label><input type="checkbox" id="tkLight"${t.light?" checked":""}>light task</label>
+   <label><input type="checkbox" id="tkCasa"${t.emcasa?" checked":""}>dá para fazer em casa</label>
+  </div>
+  <div class="tka">
+   <button type="button" class="btn" id="tkAbrir">abrir projecto</button>
+   <button type="button" class="btn" id="tkApagar" style="color:var(--acc)">apagar</button>
+   <span style="flex:1"></span>
+   <button type="button" class="btn" id="tkGuardar" style="color:var(--ok)">guardar</button>
+  </div>`;
+ const fechar=()=>$("tkOvl").classList.remove("on");
+ const depois=async()=>{await save();rAll();if(cat)rCat();if($("v-AGENDA").classList.contains("on"))rSemana();if(mP)renderP();};
+ const guardar=async()=>{
+  const x=D.tarefas.find(i=>i.id===id);if(!x)return fechar();
+  const tit=$("tkTit").value.trim();if(tit)x.titulo=tit;
+  const p=D.projectos.find(i=>i.id===$("tkProjSel").value);
+  if(p){x.projecto=p.nome;x.categoria=p.categoria;}else if(actual)x.projecto="Inbox";
+  x.data=$("tkData").value||null;x.prazo=$("tkPrazo").value||null;x.hora=$("tkHora").value||null;
+  x.responsavel=$("tkResp").value;x.estado=$("tkEst").value;
+  x.danger=$("tkUrg").checked;x.light=$("tkLight").checked;x.emcasa=$("tkCasa").checked;
+  fechar();await depois();
+ };
+ $("tkGuardar").onclick=guardar;
+ $("tkAbrir").onclick=async()=>{
+  const alvo=D.projectos.find(i=>i.id===$("tkProjSel").value);
+  await guardar();openP(alvo?alvo.id:"inbox");
+ };
+ $("tkApagar").onclick=()=>confirmar("Apagar tarefa?",t.titulo,async()=>{D.tarefas=D.tarefas.filter(i=>i.id!==id);fechar();await depois();});
+ $("tkOvl").classList.add("on");
+ return true;
+}
+$("tkOvl").addEventListener("click",e=>{if(e.target===$("tkOvl")||e.target.closest("[data-fx]"))$("tkOvl").classList.remove("on");});
+document.addEventListener("click",e=>{
+ if(!window.stPronta||e.target.closest("input,select,button,textarea,label,a,.grip,.qmenu,#pOvl,#tkOvl"))return;
+ const linha=e.target.closest("[data-tarefa],[data-urg],[data-tid],[data-drag],.hitem,.htask");if(!linha)return;
+ const b=linha.querySelector("[data-sc],[data-hc],[data-hc2],[data-hd],[data-ho],[data-hj]");
+ const d=linha.dataset, bd=b?b.dataset:{};
+ const id=d.tarefa||d.urg||d.tid||d.drag||bd.sc||bd.hc||bd.hc2||bd.hd||bd.ho||bd.hj;
+ if(!id||!D.tarefas.some(x=>x.id===id))return;
+ if(linha._dragging)return;
+ e.preventDefault();e.stopPropagation();
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ abrirTarefa(id);
+},true);
+
+/* ===== registo do dia: sono/energia de manhã, sesta/exercício às 16:30 ===== */
+const rgAdiado={};
+function verRegisto(){
+ if(!window.stPronta||!D||document.hidden||document.querySelector(".ovl.on:not(.janela),#foco.on"))return;
+ const n=new Date(),min=n.getHours()*60+n.getMinutes(),d=hoje(),r=trk[d]||{};
+ const falta=v=>v===undefined||v===null;
+ if(min>=990&&(falta(r.sesta)||falta(r.exercicio))&&!rgAdiado[d+"t"])return pedirRegisto("t",d,r);
+ if(min>=420&&(falta(r.sono)||falta(r.energia))&&!rgAdiado[d+"m"])return pedirRegisto("m",d,r);
+}
+function pedirRegisto(tipo,d,r){
+ const v=tipo==="m"?{sono:r.sono??null,energia:r.energia??null}:{sesta:r.sesta??null,exercicio:r.exercicio??null};
+ const chips=(k,L)=>`<div class="chips" data-k="${k}">${L.map(([val,txt])=>`<button type="button" class="btn${v[k]===val?" on":""}" data-val="${val}">${txt}</button>`).join("")}</div>`;
+ $("rgTit").textContent=tipo==="m"?"Bom dia. Como dormiste?":"Antes de fechar o dia";
+ $("rgCorpo").innerHTML=(tipo==="m"?
+   `<div class="tkl">horas de sono</div>${chips("sono",[[5,"5h"],[5.5,"5h30"],[6,"6h"],[6.5,"6h30"],[7,"7h"],[7.5,"7h30"],[8,"8h"],[8.5,"8h30"],[9,"9h"]])}<div class="tkl">energia</div>${chips("energia",[[1,"1"],[2,"2"],[3,"3"],[4,"4"],[5,"5"]])}`:
+   `<div class="tkl">fizeste a sesta?</div>${chips("sesta",[[true,"sim"],[false,"não"]])}<div class="tkl">exercício</div>${chips("exercicio",[[0,"não"],[15,"15 min"],[30,"30 min"],[45,"45 min"],[60,"1h"],[90,"1h30"]])}`)+
+  `<div class="tka"><button type="button" class="btn" id="rgDepois">agora não</button><span style="flex:1"></span><button type="button" class="btn" id="rgOk" style="color:var(--ok)">guardar</button></div>`;
+ $("rgCorpo").querySelectorAll(".chips").forEach(g=>g.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+  v[g.dataset.k]=JSON.parse(b.dataset.val);g.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));}));
+ const fechar=()=>{rgAdiado[d+tipo]=true;$("rgOvl").classList.remove("on");setTimeout(verRegisto,400);};
+ $("rgDepois").onclick=fechar;
+ $("rgOk").onclick=async()=>{
+  trk[d]=trk[d]||{};Object.entries(v).forEach(([k,val])=>{if(val!==null)trk[d][k]=val;});
+  await save();rRegHoje();fechar();
+ };
+ $("rgOvl").classList.add("on");
+}
+setInterval(verRegisto,20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(verRegisto,2500);});
+(function espera(){window.stPronta?setTimeout(verRegisto,1200):setTimeout(espera,500);})();
+
+/* ===== Gestão: balanço mensal e registos ===== */
+let gAno=null,gFiltro="todos";
+function rGestNova(){
+ const box=$("gestNova");if(!box||!D)return;
+ const eur=v=>(+v||0).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const B=(D.balanco||[]).slice().sort((a,b)=>a.mes.localeCompare(b.mes));
+ const ent=m=>(+m.studio||0)+(+m.lab||0)+(+m.outrasEntradas||0);
+ const sai=m=>["salarios","impostos","fixas","pontuais","porClassificar"].reduce((a,k)=>a+(+m[k]||0),0);
+ const linhas=[["RIMA studio",m=>m.studio],["RIMA lab",m=>m.lab],["Outras entradas",m=>m.outrasEntradas],["Entradas",ent,1],
+  ["Salários e benefícios",m=>m.salarios],["Impostos e SS",m=>m.impostos],["Despesas fixas",m=>m.fixas],["Despesas pontuais",m=>m.pontuais],["Por classificar",m=>m.porClassificar],["Saídas",sai,1],["Balanço",m=>ent(m)-sai(m),1]];
+ const nomeMes=m=>new Date(m+"-15").toLocaleDateString("pt-PT",{month:"short",year:"2-digit"});
+ const bal=B.length?`<div class="card gt"><table><tr><th>€</th>${B.map(m=>`<th class="n">${nomeMes(m.mes)}</th>`).join("")}${B.length>1?'<th class="n">total</th>':""}</tr>${linhas.map(([n,f,t])=>`<tr class="${t?"tot":""}"><td>${n}</td>${B.map(m=>`<td class="n">${eur(f(m))}</td>`).join("")}${B.length>1?`<td class="n">${eur(B.reduce((a,m)=>a+(+f(m)||0),0))}</td>`:""}</tr>`).join("")}</table></div>`+
+   B.filter(m=>m.notas).map(m=>`<div class="hsub" style="margin:-14px 4px 22px">${nomeMes(m.mes)}: ${esc(m.notas)}</div>`).join("")
+  :`<div class="card gt"><div class="hsub" style="padding:14px">ainda sem meses fechados</div></div>`;
+ const todos=D.conta||[];
+ const anos=[...new Set(todos.map(r=>(r[0]||"").slice(0,2)).filter(a=>/^\d\d$/.test(a)))].sort().reverse();
+ if(!anos.includes(gAno))gAno=anos[0];
+ const sim=r=>String(r[7]||"").toLowerCase()==="s", nao=r=>String(r[7]||"").toLowerCase()==="n";
+ const pago=r=>String(r[9])==="2";
+ const doAno=todos.filter(r=>(r[0]||"").startsWith(gAno+"_"));
+ const vis=doAno.filter(r=>gFiltro==="todos"||gFiltro==="por receber"&&sim(r)&&!pago(r)||gFiltro==="pagos"&&pago(r)||gFiltro==="não aprovados"&&nao(r)).sort((a,b)=>b[0].localeCompare(a[0]));
+ const soma=L=>L.reduce((a,r)=>a+(+r[6]||0),0);
+ const PG={"0":"nada","1":"adjudicação","2":"tudo"};
+ const dt=v=>v&&/^\d{4}-\d\d-\d\d/.test(v)?v.slice(8,10)+"/"+v.slice(5,7)+"/"+v.slice(2,4):(v||"");
+ box.innerHTML=`<h2 class="sec">Balanço mensal</h2>${bal}
+  <h2 class="sec" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Registos<span style="display:flex;gap:8px"><select class="pin" id="gAno">${anos.map(a=>`<option value="${a}"${a===gAno?" selected":""}>20${a}</option>`).join("")}</select><select class="pin" id="gFil">${["todos","por receber","pagos","não aprovados"].map(f=>`<option${f===gFiltro?" selected":""}>${f}</option>`).join("")}</select></span></h2>
+  <div class="gres"><span>aprovado (s/ IVA)<b>${eur(soma(doAno.filter(sim)))} €</b></span><span>pago na totalidade<b>${eur(soma(doAno.filter(r=>sim(r)&&pago(r))))} €</b></span><span>ainda por fechar<b>${eur(soma(doAno.filter(r=>sim(r)&&!pago(r))))} €</b></span></div>
+  <div class="card gt"><table><tr><th>nº</th><th>cliente</th><th>descrição</th><th class="n">s/ IVA</th><th>s/n</th><th>estado</th><th>pago</th><th>data pag.</th></tr>${vis.map(r=>`<tr class="${nao(r)?"sn":""}"><td>${esc(r[0])}</td><td>${esc(r[3]||"")}</td><td>${esc(r[5]||"")}</td><td class="n">${r[6]?eur(r[6]):""}</td><td>${esc(r[7]||"")}</td><td>${esc(r[8]||"")}</td><td>${PG[String(r[9])]||esc(r[9]||"")}</td><td>${esc(dt(r[12]||r[13]))}</td></tr>`).join("")||'<tr><td colspan="8">sem registos</td></tr>'}</table></div>`;
+ $("gAno").onchange=e=>{gAno=e.target.value;rGestNova();};
+ $("gFil").onchange=e=>{gFiltro=e.target.value;rGestNova();};
+}
+new MutationObserver(()=>{const on=$("v-GESTAO").classList.contains("on");if(on&&!window._gOn)rGestNova();window._gOn=on;}).observe($("v-GESTAO"),{attributes:true,attributeFilter:["class"]});
 </script>
 </body>
 </html>
