@@ -1434,7 +1434,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v31/12 00:46</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v31/12 01:03</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -7290,7 +7290,7 @@ function rGestNova(){
  const eur=v=>(+v||0).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2});
  const B=(D.balanco||[]).slice().sort((a,b)=>a.mes.localeCompare(b.mes));
  const ent=m=>(+m.studio||0)+(+m.lab||0)+(+m.outrasEntradas||0);
- const sai=m=>["salarios","impostos","fixas","pontuais","porClassificar"].reduce((a,k)=>a+(+m[k]||0),0);
+ const sai=m=>["salarios","impostos","fixas","gerais","porClassificar"].reduce((a,k)=>a+(+m[k]||0),0);
  if(!B.some(m=>m.mes===gMes))gMes=B.length?B[B.length-1].mes:null;
  const M=B.find(m=>m.mes===gMes);
  const nomeMes=m=>new Date(m+"-15").toLocaleDateString("pt-PT",{month:"long",year:"numeric"});
@@ -7302,10 +7302,16 @@ function rGestNova(){
  };
  const bloco=(tit,cls,total,L)=>`<div class="card gbl ${cls}"><div class="gbh"><span>${tit}</span><b>${eur(total)} €</b></div>${L.map(grupo).join("")}</div>`;
  const bal=M?bloco("Entradas","in",ent(M),[["studio","RIMA studio"],["lab","RIMA lab"],["outrasEntradas","Outras entradas"]])+
-   bloco("Saídas","out",sai(M),[["salarios","Salários e benefícios"],["impostos","Impostos e SS"],["fixas","Despesas fixas"],["pontuais","Despesas pontuais"],["porClassificar","Por classificar"]])+
+   bloco("Saídas","out",sai(M),[["salarios","Salários e benefícios"],["impostos","Impostos e SS"],["fixas","Despesas fixas"],["gerais","Despesas gerais"],["porClassificar","Por classificar"]])+
    `<div class="card gbl res ${ent(M)>=sai(M)?"in":"out"}"><div class="gbh"><span>Balanço de ${nomeMes(M.mes)}</span><b>${eur(ent(M)-sai(M))} €</b></div></div>`+
    (M.notas?`<div class="hsub" style="margin:-8px 4px 22px">${esc(M.notas)}</div>`:"")
   :`<div class="card gt"><div class="hsub" style="padding:14px">ainda sem meses fechados</div></div>`;
+ // contagem de 2027: saldo na conta no início do ano + meses de 2027
+ const SI=D.saldoAno&&D.saldoAno.ano===2027?D.saldoAno:null;
+ const M27=B.filter(m=>m.mes.startsWith("2027-"));
+ const saldo=`<div class="card gbl"><div class="gbh"><span>Saldo no início de 2027</span><b>${SI?eur(SI.valor)+" €":"por registar"}</b></div>`+
+  (SI&&M27.length?`<div class="gl vazio"><span>Saldo no fim de ${nomeMes(M27[M27.length-1].mes)}</span><b>${eur(M27.reduce((a,m)=>a+ent(m)-sai(m),+SI.valor))} €</b></div>`:"")+
+  (SI?"":`<div class="hsub" style="padding:0 0 12px">entra com o extrato de dezembro, no início de janeiro</div>`)+`</div>`;
  const todos=D.conta||[];
  const anos=[...new Set(todos.map(r=>(r[0]||"").slice(0,2)).filter(a=>/^\d\d$/.test(a)))].sort().reverse();
  if(!anos.includes(gAno))gAno=anos[0];
@@ -7316,7 +7322,7 @@ function rGestNova(){
  const soma=L=>L.reduce((a,r)=>a+(+r[6]||0),0);
  const PG={"0":"nada","1":"adjudicação","2":"tudo"};
  const dt=v=>v&&/^\d{4}-\d\d-\d\d/.test(v)?v.slice(8,10)+"/"+v.slice(5,7)+"/"+v.slice(2,4):(v||"");
- box.innerHTML=`<h2 class="sec" style="display:flex;justify-content:space-between;align-items:center;gap:8px">${M?"Balanço de "+nomeMes(M.mes):"Balanço mensal"}${B.length?`<select class="pin" id="gMesSel">${B.slice().reverse().map(m=>`<option value="${m.mes}"${m.mes===gMes?" selected":""}>${nomeMes(m.mes)}</option>`).join("")}</select>`:""}</h2>${bal}
+ box.innerHTML=`<h2 class="sec" style="display:flex;justify-content:space-between;align-items:center;gap:8px">${M?"Balanço de "+nomeMes(M.mes):"Balanço mensal"}${B.length?`<select class="pin" id="gMesSel">${B.slice().reverse().map(m=>`<option value="${m.mes}"${m.mes===gMes?" selected":""}>${nomeMes(m.mes)}</option>`).join("")}</select>`:""}</h2>${saldo}${bal}
   <h2 class="sec" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Registos<span style="display:flex;gap:8px"><select class="pin" id="gAno">${anos.map(a=>`<option value="${a}"${a===gAno?" selected":""}>20${a}</option>`).join("")}</select><select class="pin" id="gFil">${["todos","por receber","pagos","não aprovados"].map(f=>`<option${f===gFiltro?" selected":""}>${f}</option>`).join("")}</select></span></h2>
   <div class="gres"><span>aprovado (s/ IVA)<b>${eur(soma(doAno.filter(sim)))} €</b></span><span>pago na totalidade<b>${eur(soma(doAno.filter(r=>sim(r)&&pago(r))))} €</b></span><span>ainda por fechar<b>${eur(soma(doAno.filter(r=>sim(r)&&!pago(r))))} €</b></span></div>
   <div class="card gt"><table><tr><th>nº</th><th>cliente</th><th>descrição</th><th class="n">s/ IVA</th><th>s/n</th><th>estado</th><th>pago</th><th>data pag.</th></tr>${vis.map(r=>`<tr class="${nao(r)?"sn":""}"><td>${esc(r[0])}</td><td>${esc(r[3]||"")}</td><td>${esc(r[5]||"")}</td><td class="n">${r[6]?eur(r[6]):""}</td><td>${esc(r[7]||"")}</td><td>${esc(r[8]||"")}</td><td>${PG[String(r[9])]||esc(r[9]||"")}</td><td>${esc(dt(r[12]||r[13]))}</td></tr>`).join("")||'<tr><td colspan="8">sem registos</td></tr>'}</table></div>`;
