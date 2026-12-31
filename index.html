@@ -1156,7 +1156,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
  <div>
   <div class="chead"><span>Pedido para o Claude</span><button class="ico" style="width:26px;height:26px;font-size:12px" onclick="askPanelClose()">✕</button></div>
   <div style="padding:14px">
-   <div class="hsub" style="margin-bottom:8px">Copia e cola na conversa GOTEN:</div>
+   <div class="hsub" style="margin-bottom:8px">Copia e cola na conversa com o Claude:</div>
    <textarea id="askText" rows="9" readonly></textarea>
    <button class="btn" style="width:100%;margin-top:10px" onclick="askCopy()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>copiar</button>
   </div>
@@ -1165,7 +1165,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="head card">
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div style="display:flex;flex-direction:column"><h1 style="margin:0">STATION</h1><span class="ftm">AIM FOR PROFIT</span></div><span style="display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0"><span id="hFraseTop" class="fraseTop"></span><span id="hFraseDia" class="fraseTop"></span></span></div>
   <div class="headicos">
-    <a class="ico glink" href="https://claude.ai/chat/d093794a-2795-4f78-89f1-8d16eabb1cd3" target="_blank" rel="noopener" title="Conversa GOTEN" id="gotenLink" style="color:var(--acc)">✦</a>
     <a class="ico glink" href="https://calendar.google.com" target="_blank" rel="noopener" title="Google Calendar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></a>
     <a class="ico glink" href="https://keep.google.com" target="_blank" rel="noopener" title="Google Keep"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg></a>
     <a class="ico glink" href="https://mail.google.com" target="_blank" rel="noopener" title="Gmail"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></a>
@@ -1435,7 +1434,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v31/12 00:04</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v31/12 00:46</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -3264,7 +3263,7 @@ function rTracker(){
  for(let i=0;i<21;i++){
   const dt=new Date();dt.setDate(dt.getDate()-i);
   const iso=isoLocal(dt);
-  if(diaUtil(iso)||trk[iso])listaDias.push(iso);
+  if(iso>="2027-01-04"&&(diaUtil(iso)||trk[iso]))listaDias.push(iso);
  }
  $("trkTab").innerHTML=`<div class="trkrow trkhead"><span>data</span><span>sono</span><span>sesta</span><span>energia</span><span>exerc.</span><span>esticar</span><span>horas por projecto</span></div>`+
   (listaDias.map(d=>{
@@ -6992,7 +6991,7 @@ document.addEventListener("keydown",e=>{
 (function(){
  const q=s=>document.querySelector(s), t=x=>q('.headicos [title^="'+x+'"]'), v=x=>q('#nav [data-v="'+x+'"]');
  const G=[["Station",[["Gestão",v("GESTAO"),"Gestão da RIMA"],["Serviços",v("SERVICOS"),"Calculadora, preços e condições"],["Tarefas de casa",t("Tarefas de casa"),"Trabalho que podes fazer em casa"],["Light tasks",t("Light tasks"),"Tarefas leves"],["Pessoal",t("Pessoal"),"Notas e objetivos teus"],["Tracker",t("Tracker"),"Tempo registado"]]],
-  ["Ligações",[["Conversa Goten",t("Conversa GOTEN"),"Chat com o Claude"],["Calendar",t("Google Calendar"),"Agenda Google"],["Keep",t("Google Keep"),"Notas rápidas"],["Gmail",t("Gmail"),"Email"],["WhatsApp",t("WhatsApp"),"Mensagens"],["Registos 2027",t("Sheet de registos"),"Folha de faturação"],["Notícias",t("Google Notícias"),"Google Notícias"]]],
+  ["Ligações",[["Calendar",t("Google Calendar"),"Agenda Google"],["Keep",t("Google Keep"),"Notas rápidas"],["Gmail",t("Gmail"),"Email"],["WhatsApp",t("WhatsApp"),"Mensagens"],["Registos 2027",t("Sheet de registos"),"Folha de faturação"],["Notícias",t("Google Notícias"),"Google Notícias"]]],
   ["Definições",[["Som dos blocos",q("#btnSom"),"Liga ou desliga o aviso"],["Modo escuro",q("#btnDark"),"Claro ou escuro"],["Melhorias",t("Melhorias"),"Pedidos de alteração à Station"]]]];
  const box=document.createElement("div");box.id="mnBox";box.className="card";
  [v("TAREFAS"),v("REGISTOS")].forEach(el=>el&&el.classList.add("mnHide"));
@@ -7057,6 +7056,7 @@ body.look-argila.dark .card,body.look-argila.dark .nav button,body.look-argila.d
 #foco{position:fixed;inset:0;z-index:100000;background:#020202;color:#d8d4cc;display:none;flex-direction:column;align-items:center;justify-content:center;gap:26px;padding:28px;text-align:center;overflow:auto;font-family:'Inter',sans-serif}
 #foco.on{display:flex}
 #foco h3{font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.3em;text-transform:uppercase;color:#555}
+#foco .ffrases{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;max-width:760px;font:400 12px/1.5 'IBM Plex Mono',monospace;color:#a9a49a;margin-bottom:8px}
 #foco .tit{font-size:clamp(22px,4vw,40px);font-weight:500;max-width:900px}
 #foco .rel{font:500 clamp(70px,18vw,200px)/1 'IBM Plex Mono',monospace;color:#ece8df;font-variant-numeric:tabular-nums}
 #foco button{background:none;border:1px solid #2c2c2c;color:#8a867f;border-radius:12px;padding:12px 18px;font-size:14px;cursor:pointer}
@@ -7076,11 +7076,17 @@ body.look-argila.dark .card,body.look-argila.dark .nav button,body.look-argila.d
  const guardar=v=>{try{v?localStorage.setItem(K,JSON.stringify(v)):localStorage.removeItem(K);}catch(e){}};
  const acordado=async()=>{try{lock=await navigator.wakeLock.request("screen");}catch(e){}};
  function fechar(){clearInterval(iv);F=null;window.emFoco=false;guardar(null);el.classList.remove("on");try{lock&&lock.release();}catch(e){}try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}}
+ function frasesTopo(){
+  const L=(D.pessoal&&D.pessoal.diaadia)||[];
+  const fs=[fraseDoDia(),L.length?L[Math.floor(new Date().setHours(0,0,0,0)/864e5)%L.length]:""].filter(Boolean);
+  if(fs.length)el.insertAdjacentHTML("afterbegin",'<div class="ffrases">'+fs.map(f=>"<span>"+esc(f)+"</span>").join("")+"</div>");
+ }
  function escolher(){
   if(!D)return;
   const h=hoje(), ts=D.tarefas.filter(t=>!["concluída","arquivada"].includes(t.estado)).sort((a,b)=>(b.data===h)-(a.data===h)||String(a.data||"9").localeCompare(String(b.data||"9")));
   sel=null;min_=60;
   el.innerHTML='<h3>super focus</h3><div class="lista"></div><input placeholder="procurar tarefa"><div class="linha" data-m></div><div class="linha"><button class="pri" data-go>começar</button><button data-x>cancelar</button></div>';
+  frasesTopo();
   const lista=el.querySelector(".lista"), inp=el.querySelector("input");
   ts.forEach(t=>{const b=document.createElement("button");b.textContent=(t.projecto&&t.projecto!=="Inbox"?t.projecto+" · ":"")+t.titulo;b.onclick=()=>{sel=t;lista.querySelectorAll("button").forEach(x=>x.classList.toggle("sel",x===b));};lista.appendChild(b);});
   inp.oninput=()=>{const q=inp.value.trim().toLowerCase();lista.querySelectorAll("button").forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(q));};
@@ -7109,6 +7115,7 @@ body.look-argila.dark .card,body.look-argila.dark .nav button,body.look-argila.d
  function correr(){
   window.emFoco=true;acordado();el.classList.add("on");
   el.innerHTML='<h3>super focus</h3><div class="tit"></div><div class="rel"></div><div class="linha"><button data-ok>já acabei</button><button data-x>sair</button></div>';
+  frasesTopo();
   el.querySelector(".tit").textContent=F.titulo;
   el.querySelector("[data-ok]").onclick=()=>acabar(true);
   const x=el.querySelector("[data-x]");let c=0;
@@ -7122,6 +7129,7 @@ body.look-argila.dark .card,body.look-argila.dark .nav button,body.look-argila.d
   clearInterval(iv);const f=F;await parar();guardar(null);
   if(!antes)beep();
   el.innerHTML='<h3>'+(antes?"feito":"tempo")+'</h3><div class="tit"></div><div class="linha">'+(f.tid?'<button class="pri" data-c>tarefa concluída</button>':'')+'<button data-mais>mais 10 min</button><button data-x>fechar</button></div>';
+  frasesTopo();
   el.querySelector(".tit").textContent=f.titulo;
   el.querySelector("[data-x]").onclick=fechar;
   el.querySelector("[data-mais]").onclick=()=>comecar(f.tid,f.titulo,10);
@@ -7148,6 +7156,19 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#na
 </div></div>
 <style>
 #tkOvl,#rgOvl{z-index:3000}
+.gbl{padding:4px 16px !important;margin-bottom:18px}
+.gbh,.gl{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.gbh{padding:12px 0;font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.gbh b{font-size:16px;letter-spacing:0}
+.gbl.in .gbh b{color:var(--ok)}
+.gbl.out .gbh b{color:var(--acc)}
+.gl{padding:10px 0;border-top:1px solid var(--line);font-size:12.5px;list-style:none}
+.gl span::before{content:"▸";display:inline-block;width:16px;color:var(--soft)}
+.gd[open]>summary span::before{content:"▾"}
+.gl.vazio span::before{content:"";}
+.gd>summary{cursor:pointer}
+.gd>summary::-webkit-details-marker{display:none}
+.gm{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;padding:5px 0 5px 16px;font-size:11.5px;color:var(--soft)}
 .tkg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .tkg label,.tkl{display:flex;flex-direction:column;gap:5px;font:600 9.5px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.09em;color:var(--soft);min-width:0}
 .tkg .pin,.tkl .pin{width:100%;font-size:14px;text-transform:none}
@@ -7235,6 +7256,7 @@ const rgAdiado={};
 function verRegisto(){
  if(!window.stPronta||!D||document.hidden||document.querySelector(".ovl.on:not(.janela),#foco.on"))return;
  const n=new Date(),min=n.getHours()*60+n.getMinutes(),d=hoje(),r=trk[d]||{};
+ if(d<"2027-01-04")return;
  const falta=v=>v===undefined||v===null;
  if(min>=990&&(falta(r.sesta)||falta(r.exercicio))&&!rgAdiado[d+"t"])return pedirRegisto("t",d,r);
  if(min>=420&&(falta(r.sono)||falta(r.energia))&&!rgAdiado[d+"m"])return pedirRegisto("m",d,r);
@@ -7262,18 +7284,27 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout
 (function espera(){window.stPronta?setTimeout(verRegisto,1200):setTimeout(espera,500);})();
 
 /* ===== Gestão: balanço mensal e registos ===== */
-let gAno=null,gFiltro="todos";
+let gAno=null,gFiltro="todos",gMes=null;
 function rGestNova(){
  const box=$("gestNova");if(!box||!D)return;
  const eur=v=>(+v||0).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2});
  const B=(D.balanco||[]).slice().sort((a,b)=>a.mes.localeCompare(b.mes));
  const ent=m=>(+m.studio||0)+(+m.lab||0)+(+m.outrasEntradas||0);
  const sai=m=>["salarios","impostos","fixas","pontuais","porClassificar"].reduce((a,k)=>a+(+m[k]||0),0);
- const linhas=[["RIMA studio",m=>m.studio],["RIMA lab",m=>m.lab],["Outras entradas",m=>m.outrasEntradas],["Entradas",ent,1],
-  ["Salários e benefícios",m=>m.salarios],["Impostos e SS",m=>m.impostos],["Despesas fixas",m=>m.fixas],["Despesas pontuais",m=>m.pontuais],["Por classificar",m=>m.porClassificar],["Saídas",sai,1],["Balanço",m=>ent(m)-sai(m),1]];
- const nomeMes=m=>new Date(m+"-15").toLocaleDateString("pt-PT",{month:"short",year:"2-digit"});
- const bal=B.length?`<div class="card gt"><table><tr><th>€</th>${B.map(m=>`<th class="n">${nomeMes(m.mes)}</th>`).join("")}${B.length>1?'<th class="n">total</th>':""}</tr>${linhas.map(([n,f,t])=>`<tr class="${t?"tot":""}"><td>${n}</td>${B.map(m=>`<td class="n">${eur(f(m))}</td>`).join("")}${B.length>1?`<td class="n">${eur(B.reduce((a,m)=>a+(+f(m)||0),0))}</td>`:""}</tr>`).join("")}</table></div>`+
-   B.filter(m=>m.notas).map(m=>`<div class="hsub" style="margin:-14px 4px 22px">${nomeMes(m.mes)}: ${esc(m.notas)}</div>`).join("")
+ if(!B.some(m=>m.mes===gMes))gMes=B.length?B[B.length-1].mes:null;
+ const M=B.find(m=>m.mes===gMes);
+ const nomeMes=m=>new Date(m+"-15").toLocaleDateString("pt-PT",{month:"long",year:"numeric"});
+ const grupo=([k,n])=>{
+  const movs=(M.movs||[]).filter(x=>x.g===k);
+  const cab=`<span>${n}</span><b>${eur(M[k])} €</b>`;
+  if(!movs.length)return `<div class="gl vazio">${cab}</div>`;
+  return `<details class="gd" data-g="${k}"><summary class="gl">${cab}</summary>${movs.map(x=>`<div class="gm"><span>${esc(x.d.slice(0,5))}</span><span>${esc(x.t)}</span><span>${eur(x.v)} €</span></div>`).join("")}</details>`;
+ };
+ const bloco=(tit,cls,total,L)=>`<div class="card gbl ${cls}"><div class="gbh"><span>${tit}</span><b>${eur(total)} €</b></div>${L.map(grupo).join("")}</div>`;
+ const bal=M?bloco("Entradas","in",ent(M),[["studio","RIMA studio"],["lab","RIMA lab"],["outrasEntradas","Outras entradas"]])+
+   bloco("Saídas","out",sai(M),[["salarios","Salários e benefícios"],["impostos","Impostos e SS"],["fixas","Despesas fixas"],["pontuais","Despesas pontuais"],["porClassificar","Por classificar"]])+
+   `<div class="card gbl res ${ent(M)>=sai(M)?"in":"out"}"><div class="gbh"><span>Balanço de ${nomeMes(M.mes)}</span><b>${eur(ent(M)-sai(M))} €</b></div></div>`+
+   (M.notas?`<div class="hsub" style="margin:-8px 4px 22px">${esc(M.notas)}</div>`:"")
   :`<div class="card gt"><div class="hsub" style="padding:14px">ainda sem meses fechados</div></div>`;
  const todos=D.conta||[];
  const anos=[...new Set(todos.map(r=>(r[0]||"").slice(0,2)).filter(a=>/^\d\d$/.test(a)))].sort().reverse();
@@ -7285,10 +7316,11 @@ function rGestNova(){
  const soma=L=>L.reduce((a,r)=>a+(+r[6]||0),0);
  const PG={"0":"nada","1":"adjudicação","2":"tudo"};
  const dt=v=>v&&/^\d{4}-\d\d-\d\d/.test(v)?v.slice(8,10)+"/"+v.slice(5,7)+"/"+v.slice(2,4):(v||"");
- box.innerHTML=`<h2 class="sec">Balanço mensal</h2>${bal}
+ box.innerHTML=`<h2 class="sec" style="display:flex;justify-content:space-between;align-items:center;gap:8px">${M?"Balanço de "+nomeMes(M.mes):"Balanço mensal"}${B.length?`<select class="pin" id="gMesSel">${B.slice().reverse().map(m=>`<option value="${m.mes}"${m.mes===gMes?" selected":""}>${nomeMes(m.mes)}</option>`).join("")}</select>`:""}</h2>${bal}
   <h2 class="sec" style="display:flex;justify-content:space-between;align-items:center;gap:8px">Registos<span style="display:flex;gap:8px"><select class="pin" id="gAno">${anos.map(a=>`<option value="${a}"${a===gAno?" selected":""}>20${a}</option>`).join("")}</select><select class="pin" id="gFil">${["todos","por receber","pagos","não aprovados"].map(f=>`<option${f===gFiltro?" selected":""}>${f}</option>`).join("")}</select></span></h2>
   <div class="gres"><span>aprovado (s/ IVA)<b>${eur(soma(doAno.filter(sim)))} €</b></span><span>pago na totalidade<b>${eur(soma(doAno.filter(r=>sim(r)&&pago(r))))} €</b></span><span>ainda por fechar<b>${eur(soma(doAno.filter(r=>sim(r)&&!pago(r))))} €</b></span></div>
   <div class="card gt"><table><tr><th>nº</th><th>cliente</th><th>descrição</th><th class="n">s/ IVA</th><th>s/n</th><th>estado</th><th>pago</th><th>data pag.</th></tr>${vis.map(r=>`<tr class="${nao(r)?"sn":""}"><td>${esc(r[0])}</td><td>${esc(r[3]||"")}</td><td>${esc(r[5]||"")}</td><td class="n">${r[6]?eur(r[6]):""}</td><td>${esc(r[7]||"")}</td><td>${esc(r[8]||"")}</td><td>${PG[String(r[9])]||esc(r[9]||"")}</td><td>${esc(dt(r[12]||r[13]))}</td></tr>`).join("")||'<tr><td colspan="8">sem registos</td></tr>'}</table></div>`;
+ if($("gMesSel"))$("gMesSel").onchange=e=>{gMes=e.target.value;rGestNova();};
  $("gAno").onchange=e=>{gAno=e.target.value;rGestNova();};
  $("gFil").onchange=e=>{gFiltro=e.target.value;rGestNova();};
 }
