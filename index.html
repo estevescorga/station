@@ -1434,7 +1434,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.ditem:focus-visib
 <div class="ovl" id="nOvl">
  <div class="modal card" style="max-width:620px">
   <div class="mhead">
-   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v31/12 01:03</span></h3>
+   <h3>Notas · melhorias da Station <span id="buildId" class="buildtag">v31/12 01:26</span></h3>
    <button class="ico" style="width:30px;height:30px;font-size:13px" onclick="closeNotas()" title="Fechar">✕</button>
   </div>
   <div class="hsub" style="margin-bottom:10px">Escreve aqui o que quiseres mudar. Grava sozinho. Depois copia para o chat.</div>
@@ -7290,7 +7290,7 @@ function rGestNova(){
  const eur=v=>(+v||0).toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2});
  const B=(D.balanco||[]).slice().sort((a,b)=>a.mes.localeCompare(b.mes));
  const ent=m=>(+m.studio||0)+(+m.lab||0)+(+m.outrasEntradas||0);
- const sai=m=>["salarios","impostos","fixas","gerais","porClassificar"].reduce((a,k)=>a+(+m[k]||0),0);
+ const sai=m=>["salarios","impostos","fixas","gerais","pessoal","porClassificar"].reduce((a,k)=>a+(+m[k]||0),0);
  if(!B.some(m=>m.mes===gMes))gMes=B.length?B[B.length-1].mes:null;
  const M=B.find(m=>m.mes===gMes);
  const nomeMes=m=>new Date(m+"-15").toLocaleDateString("pt-PT",{month:"long",year:"numeric"});
@@ -7302,7 +7302,7 @@ function rGestNova(){
  };
  const bloco=(tit,cls,total,L)=>`<div class="card gbl ${cls}"><div class="gbh"><span>${tit}</span><b>${eur(total)} €</b></div>${L.map(grupo).join("")}</div>`;
  const bal=M?bloco("Entradas","in",ent(M),[["studio","RIMA studio"],["lab","RIMA lab"],["outrasEntradas","Outras entradas"]])+
-   bloco("Saídas","out",sai(M),[["salarios","Salários e benefícios"],["impostos","Impostos e SS"],["fixas","Despesas fixas"],["gerais","Despesas gerais"],["porClassificar","Por classificar"]])+
+   bloco("Saídas","out",sai(M),[["salarios","Salários e benefícios"],["impostos","Impostos e SS"],["fixas","Despesas fixas"],["gerais","Despesas gerais"],["pessoal","Pessoal (reembolsado)"],["porClassificar","Por classificar"]])+
    `<div class="card gbl res ${ent(M)>=sai(M)?"in":"out"}"><div class="gbh"><span>Balanço de ${nomeMes(M.mes)}</span><b>${eur(ent(M)-sai(M))} €</b></div></div>`+
    (M.notas?`<div class="hsub" style="margin:-8px 4px 22px">${esc(M.notas)}</div>`:"")
   :`<div class="card gt"><div class="hsub" style="padding:14px">ainda sem meses fechados</div></div>`;
